@@ -92,12 +92,8 @@ const runTabletAccess = async (deps: AccessDeps): Promise<TabletAccessRecord> =>
       continue;
     }
     if (!session.value) throw new Error('The FIELD service returned no device session.');
-    const paired: TabletAccessRecord = {
-      ...record,
-      device: session.value,
-      // The Portal user who added the tablet typed this password; stop storing it.
-      password: record.isPasswordUnconfirmed ? record.password : undefined,
-    };
+    // The password stays in the encrypted record, so it is shown again after a disconnect.
+    const paired: TabletAccessRecord = { ...record, device: session.value };
     await store.write(paired);
     return paired;
   }

@@ -6,7 +6,7 @@ import usePairingStore from './usePairingStore';
 import tabletAccessStore from '../../native/TabletAccessStore';
 
 const DISCONNECT_TEXT = tabletAccessStore.isSupported
-  ? 'This removes the tablet from its machine. The FIELD ID stays. A Portal user can add it again only with the tablet password, which is not stored on this tablet.'
+  ? 'This removes the tablet from its machine. The FIELD ID stays. A Portal user can add it again with the tablet password. If the next screen shows no password, register it as a new tablet.'
   : 'This removes the machine pairing. To reconnect, pair again using a code from the Portal.';
 
 const HomeDisconnect = () => {

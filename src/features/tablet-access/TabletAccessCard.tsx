@@ -31,7 +31,7 @@ const TabletAccessCard = () => {
       </Text>
       {device && <Text style={styles.heading}>Machine: {device.machine.label}</Text>}
       {!device && <Text accessibilityLiveRegion="polite" style={styles.text}>{PHASE_TEXT[phase]}</Text>}
-      {record?.password && (
+      {record?.password && (!device || record.isPasswordUnconfirmed) && (
         <>
           <Text style={styles.text}>Password</Text>
           <Text selectable style={styles.heading}>{record.password}</Text>
@@ -41,6 +41,7 @@ const TabletAccessCard = () => {
         <>
           <Text style={styles.text}>
             In the FIELD Portal, add this tablet to the machine with the FIELD ID and password.
+            If the password was changed in the Portal, use the new one.
           </Text>
           <ChangePasswordForm onSubmit={changePassword} />
         </>

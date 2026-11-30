@@ -33,7 +33,7 @@ const setup = (api: Partial<typeof tabletAccessApi>, saved: TabletAccessRecord |
   return { deps, writes };
 };
 
-test('registers once, persists, polls until added, then drops the password', async () => {
+test('registers once, persists, polls until added, then keeps the password', async () => {
   const getRegistration = jest.fn()
     .mockResolvedValueOnce({ kind: 'retry' })
     .mockResolvedValueOnce({ kind: 'ok', value: { fieldId: '482915307', assigned: false, machine: null } })
@@ -48,7 +48,7 @@ test('registers once, persists, polls until added, then drops the password', asy
   expect(writes[0]).toMatchObject({ fieldId: '482915307', tabletToken: TOKEN, password: 'Rk7p-Q2mW-x9tH' });
   expect(getRegistration).toHaveBeenCalledTimes(3);
   expect(record.device).toEqual(device);
-  expect(record.password).toBeUndefined();
+  expect(record.password).toBe('Rk7p-Q2mW-x9tH');
 });
 
 test('upgrades a code-paired tablet and keeps its machine and password for the installer', async () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, type RefObject } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import ActionButton from '../../components/ActionButton';
 import styles from '../../components/workspaceStyles';
 import getRemoteMediaConnection from '../../services/getRemoteMediaConnection';
@@ -8,8 +8,10 @@ import recordSessionDiagnostic from '../connection/sessionDiagnostics';
 import captureScreen from './captureScreen.android';
 import recordPeerSignal from './recordPeerSignal';
 import RemoteInputSetup from './RemoteInputSetup';
+import ScreenShareControls from './ScreenShareControls.android';
 import type { ScreenPeerProps } from './ScreenPeer';
 import startScreenPeer from './startScreenPeer.android';
+import useAutoShare from './useAutoShare';
 import useDesktopControl from './useDesktopControl';
 import useRemoteInputAccess from './useRemoteInputAccess';
 import useScreenPeerHeartbeat from './useScreenPeerHeartbeat';
@@ -53,7 +55,11 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
     currentAttempt.current = attempt;
   }, [attempt]);
   // Stop capture when the session ends (unmount), is unconfirmed, or the socket drops.
-  useEffect(() => () => stopSharing(stopPeer), []);
+  // A capture still starting at unmount must be discarded, not streamed.
+  useEffect(() => () => {
+    currentAttempt.current = -1;
+    stopSharing(stopPeer);
+  }, []);
   useEffect(() => {
     if (!hasUnconfirmedSession) return;
     stopSharing(stopPeer);
@@ -79,7 +85,7 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
         recordSessionDiagnostic('remote:connection', 'response_validated');
         setConnection(result);
         setPhase('ready');
-        setStatus('Ready to share. Android will ask you to confirm before capture starts.');
+        setStatus('Starting screen sharing…');
       })
       .catch((failure: unknown) => {
         if (isStopped) return;
@@ -102,7 +108,7 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
     }
     const shareAttempt = attempt;
     setPhase('capturing');
-    setStatus('Confirm screen sharing in the Android dialog…');
+    setStatus('Starting screen sharing… Confirm it if Android asks.');
     recordSessionDiagnostic('remote:capture', 'requested');
     try {
       const capture = await captureScreen(isMicrophoneShared);
@@ -133,8 +139,10 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
       setStatus(failure instanceof Error ? failure.message : 'Android could not start screen capture.');
     }
   };
-  const retry = () => {
+  const setAutoShare = useAutoShare(phase === 'ready' && isConnected && !error && !hasUnconfirmedSession, share);
+  const restart = (shouldAutoShare: boolean) => {
     if (!isConnected || hasUnconfirmedSession) return;
+    setAutoShare(shouldAutoShare);
     stopSharing(stopPeer);
     setConnection(undefined);
     setError(undefined);
@@ -142,38 +150,30 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
     setStatus('Requesting Portal streaming credentials…');
     setAttempt(value => value + 1);
   };
+  // The microphone track is fixed at capture time, so a change restarts sharing.
+  const changeMicrophone = (isShared: boolean) => {
+    setIsMicrophoneShared(isShared);
+    if (phase === 'sharing') restart(true);
+  };
 
   if (error) {
     return (
       <View style={styles.card}>
         <Text accessibilityLiveRegion="polite" style={styles.body}>{isConnected ? error : CONNECTION_INTERRUPTED}</Text>
-        {isConnected && <ActionButton title="Retry screen sharing" disabled={hasUnconfirmedSession} onPress={retry} />}
+        {isConnected && <ActionButton title="Retry screen sharing" disabled={hasUnconfirmedSession} onPress={() => restart(true)} />}
       </View>
     );
   }
   return (
     <View style={styles.card}>
       <Text accessibilityLiveRegion="polite" style={styles.body}>{status}</Text>
-      {phase === 'ready' && (
-        <>
-          <View style={styles.row}>
-            <ActionButton title="Share screen" onPress={() => { share(); }} />
-          </View>
-          <View style={styles.row}>
-            <Switch
-              accessibilityLabel="Share microphone audio"
-              value={isMicrophoneShared}
-              onValueChange={setIsMicrophoneShared}
-            />
-            <Text style={styles.body}>Share microphone audio</Text>
-          </View>
-        </>
-      )}
-      {phase === 'sharing' && (
-        <View style={styles.row}>
-          <ActionButton title="Stop sharing" variant="danger" onPress={retry} />
-        </View>
-      )}
+      <ScreenShareControls
+        phase={phase}
+        isMicrophoneShared={isMicrophoneShared}
+        onMicrophoneChange={changeMicrophone}
+        onShare={() => { share(); }}
+        onStop={() => restart(false)}
+      />
       {isControlOffered && isInputEnabled === false && <RemoteInputSetup />}
       {owner && (
         <Text style={styles.body}>

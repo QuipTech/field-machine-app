@@ -35,7 +35,7 @@ code and tests. No tablet has registered on staging yet.
    Persist the reply before anything else.
 2. No `deviceToken`: poll `GET /registration` every 5 s and show FIELD ID and
    password. When `assigned`, call `…/session` once (each call revokes earlier
-   tokens), store the device, delete the password, continue as paired.
+   tokens), store the device, keep the password (hidden), continue as paired.
 3. `DEVICE_TOKEN_REVOKED`, `session:ended` or Disconnect: drop the deviceToken
    only and return to step 2. FIELD ID and tabletToken stay.
 
@@ -60,9 +60,9 @@ as they can already use the app.
 
 - The heartbeat sends `interacted: false`; local input tracking that excludes
   injected input is not implemented, so Portal input alone keeps sessions alive.
-- After a tablet removes itself (Disconnect), its password is already deleted
-  locally and cannot be changed on the tablet (`409`). Re-adding needs a new
-  FIELD ID (**Register as a new tablet**), per the contract's known limitation.
+- After Disconnect the tablet shows its saved password again. Confirm that the
+  backend still accepts it for re-adding. Changing it on the tablet may return
+  `409`, and a password changed in the Portal is not synced to the tablet.
 
 ## Android (added 2026-11-27)
 
@@ -72,8 +72,8 @@ as they can already use the app.
   (`FieldMachineSecureRandom`), because Hermes has no Web Crypto.
 - Verified on an API 35 emulator against staging: registration, adding by
   FIELD ID in the Portal, reconnect after restart, and an unattended session.
-- Android cannot stream with no prompt: the operator must tap **Share screen**
-  and confirm the system capture dialog for each session.
+- Android sharing starts by itself; the system capture dialog is skipped only
+  on pre-approved tablets ([ANDROID_REMOTE_SUPPORT.md](ANDROID_REMOTE_SUPPORT.md)).
 - Open: the Portal reported that the recording of the Android session could not
   be saved ("The viewer could not record this session").
 

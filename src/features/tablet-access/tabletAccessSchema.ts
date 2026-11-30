@@ -25,8 +25,7 @@ export const accessRecordSchema = z.object({
   version: z.literal(1),
   fieldId: fieldIdSchema,
   tabletToken: tokenSchema,
-  // Kept only until a Portal user has added the tablet (or, after an upgrade,
-  // until the operator confirms it was recorded).
+  // Kept for re-adding after a disconnect; hidden while the tablet is connected.
   password: tabletPasswordSchema.optional(),
   isPasswordUnconfirmed: z.boolean().optional(),
   device: pairingSchema.optional(),

@@ -40,12 +40,13 @@ and protocol v1 control messages as Windows
 1. The operator approves the Portal request (`RemoteRequestPrompt`). Control
    is allowed only if the operator allows it and the session scope and the
    connection's `controlAllowed` permit it.
-2. The tablet requests streaming credentials and shows **Share screen**.
-   Capture never starts until the operator taps it. Android then shows its
-   own screen-capture dialog. On Android 14+ the dialog only offers the
-   entire screen, so control coordinates match the display.
+2. The tablet requests streaming credentials and starts capture by itself,
+   for approved and unattended sessions. Android shows its screen-capture
+   dialog unless the tablet was pre-approved (see below). **Share screen**
+   appears only after a failed or declined capture, or **Stop sharing**.
+   Sessions that arrive while the app is in the background are not covered.
 3. Microphone sharing is an opt-in switch (off by default) and needs the
-   microphone permission. Support audio from the viewer plays on the tablet.
+   microphone permission. Changing it restarts sharing. Support audio from the viewer plays on the tablet.
 4. Capture, the peer, and input stop on **End remote access**, **Stop
    sharing**, a dropped tablet socket, an unconfirmed heartbeat, signaling
    expiry, viewer loss, or when Android stops the projection.
@@ -64,6 +65,20 @@ and protocol v1 control messages as Windows
 | `ACCESS_NETWORK_STATE` | WebRTC network monitoring |
 | `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS` | Optional microphone, audio routing |
 | `BIND_ACCESSIBILITY_SERVICE` (service guard) | Only Android can bind the input service |
+
+## Pre-approving screen capture (managed tablets)
+
+An app cannot skip Android's capture dialog itself. For a workshop-managed
+tablet, a technician can approve it once over USB debugging:
+
+```sh
+adb shell appops set com.fieldmachine PROJECT_MEDIA allow
+adb shell pm grant com.fieldmachine android.permission.POST_NOTIFICATIONS
+```
+
+The second command (Android 13+) avoids the notification prompt. Repeat both
+after reinstalling the app. Undo the first with `PROJECT_MEDIA default`.
+Check each real tablet model: a vendor may behave differently.
 
 ## One-time tablet setup (remote control)
 
@@ -128,8 +143,8 @@ Use the paired staging tablet (Ht-667) and a Portal user with `mc.remote`.
    setup card. Complete the one-time setup above.
 2. Start a session from the Portal with control. Allow it on the tablet,
    including control.
-3. Tap **Share screen**, confirm the Android dialog, and check that the
-   Portal shows live video and the capture notification appears.
+3. Do not tap anything. Confirm the Android dialog if shown, and check that
+   the Portal shows live video and the capture notification appears.
 4. From the Portal: tap an icon, drag a list, long-press, scroll vertically
    and horizontally, type into a text field, paste text, press Backspace,
    Enter, Tab, and Escape (Back). Try Ctrl+Alt+Delete (no effect).

@@ -89,10 +89,9 @@ const useTabletAccessStore = create<TabletAccessState>((set, get) => {
     confirmPasswordRecorded: async () => {
       const record = get().record;
       if (!record) return;
-      const withoutPassword = { ...record };
-      delete withoutPassword.password;
-      delete withoutPassword.isPasswordUnconfirmed;
-      await saveRecord(withoutPassword);
+      const confirmed = { ...record };
+      delete confirmed.isPasswordUnconfirmed;
+      await saveRecord(confirmed);
     },
     // Recovery from the contract's known limitation: nobody knows the password
     // of a removed tablet. Gives the tablet a new FIELD ID.
