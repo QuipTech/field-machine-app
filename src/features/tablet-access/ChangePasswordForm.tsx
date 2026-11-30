@@ -9,7 +9,7 @@ interface Props {
   onSubmit: (password: string) => Promise<string | undefined>;
 }
 
-// Allowed only before the tablet has ever been added to a machine.
+// FIELD may refuse this once the tablet has been added to a machine; the result says so.
 const ChangePasswordForm = ({ onSubmit }: Props) => {
   const [result, setResult] = useState<string>();
   const { control, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({

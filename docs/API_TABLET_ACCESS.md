@@ -60,7 +60,7 @@ as they can already use the app.
 
 - The heartbeat sends `interacted: false`; local input tracking that excludes
   injected input is not implemented, so Portal input alone keeps sessions alive.
-- After Disconnect the tablet shows its saved password again. Confirm that the
+- After Disconnect the tablet shows its saved password and **Change password**. Confirm that the
   backend still accepts it for re-adding. Changing it on the tablet may return
   `409`, and a password changed in the Portal is not synced to the tablet.
 

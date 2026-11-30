@@ -31,13 +31,15 @@ const TabletAccessCard = () => {
       </Text>
       {device && <Text style={styles.heading}>Machine: {device.machine.label}</Text>}
       {!device && <Text accessibilityLiveRegion="polite" style={styles.text}>{PHASE_TEXT[phase]}</Text>}
-      {record?.password && (!device || record.isPasswordUnconfirmed) && (
+      {record && (!device || (record.isPasswordUnconfirmed && record.password)) && (
         <>
           <Text style={styles.text}>Password</Text>
-          <Text selectable style={styles.heading}>{record.password}</Text>
+          <Text selectable={Boolean(record.password)} style={styles.heading}>
+            {record.password ?? 'Not saved on this tablet'}
+          </Text>
         </>
       )}
-      {!device && record?.password && (
+      {!device && record && (
         <>
           <Text style={styles.text}>
             In the FIELD Portal, add this tablet to the machine with the FIELD ID and password.
@@ -58,7 +60,7 @@ const TabletAccessCard = () => {
       {canRegisterAsNew && (
         <>
           <Text style={styles.text}>
-            This tablet no longer stores its password. If nobody knows it, register the tablet again to get a
+            If nobody knows the password and it cannot be changed here, register the tablet again to get a
             new FIELD ID and password.
           </Text>
           <ActionButton title="Register as a new tablet" variant="danger" onPress={() => setIsConfirmingNew(true)} />
