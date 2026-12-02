@@ -3,6 +3,7 @@ import pairingService from './pairingService';
 import getSecureStore from '../../native/SecureStore';
 import postPublicJson from '../../services/apiClient';
 import { pairingCodeSchema } from './pairingSchema';
+import environment from '../../config/environment';
 
 jest.mock('../../native/SecureStore');
 jest.mock('../../services/apiClient');
@@ -83,7 +84,7 @@ test('restores validated credentials and blocks corrupt saved data', async () =>
 test('uses secure storage for the entire pairing record', async () => {
   await pairingService.savePairing(pairedDevice);
   expect(write).toHaveBeenCalledWith(
-    'pairing.staging.v1',
+    environment.secureStorageKey,
     JSON.stringify(pairedDevice),
   );
 });
@@ -102,5 +103,5 @@ test('queues deletion after an in-flight save so credentials cannot reappear', a
   expect(remove).not.toHaveBeenCalled();
   finishSave?.();
   await Promise.all([saving, clearing]);
-  expect(remove).toHaveBeenCalledWith('pairing.staging.v1');
+  expect(remove).toHaveBeenCalledWith(environment.secureStorageKey);
 });
