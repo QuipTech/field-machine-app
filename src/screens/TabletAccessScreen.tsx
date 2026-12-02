@@ -5,6 +5,7 @@ import styles from '../features/pairing/pairingStyles';
 import usePairingStore from '../features/pairing/usePairingStore';
 import TabletAccessCard from '../features/tablet-access/TabletAccessCard';
 import useTabletAccessStore from '../features/tablet-access/useTabletAccessStore';
+import environment from '../config/environment';
 
 // Shown while the tablet has no device token: registers it and waits for a
 // Portal user to add it by FIELD ID and password.
@@ -20,7 +21,7 @@ const TabletAccessScreen = () => {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.container}>
       <Text style={styles.title}>FIELD Machine</Text>
-      <Text style={styles.text}>STAGING · Tablet access</Text>
+      <Text style={styles.text}>{environment.badge ? `${environment.badge.toUpperCase()} · ` : ''}Tablet access</Text>
       {pairingStatus === 'loading' && <Text style={styles.text}>Reading secure storage…</Text>}
       {pairingError && <Text accessibilityRole="alert" style={styles.error}>{pairingError}</Text>}
       <TabletAccessCard />

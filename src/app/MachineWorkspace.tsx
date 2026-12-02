@@ -22,6 +22,7 @@ import useDeliveryNotice from '../features/remote-support/useDeliveryNotice';
 import useSessionPresence from '../features/remote-support/useSessionPresence';
 import RemoteSupportScreen from '../screens/RemoteSupportScreen';
 import styles from '../components/workspaceStyles';
+import environment from '../config/environment';
 
 const TABS = ['Home', 'Files', 'Remote Support', 'Settings'] as const;
 type Tab = typeof TABS[number];
@@ -61,7 +62,7 @@ const MachineWorkspace = ({ device, delivery }: Props) => {
       <View style={styles.header}>
         <Text style={styles.brand}>FIELD MACHINE</Text>
         <Text style={styles.subtitle}>
-          {device.machine.label}  ·  <Text style={status === 'connected' && styles.connected}>{CONNECTION_LABELS[status]}</Text>  ·  Staging
+          {device.machine.label}  ·  <Text style={status === 'connected' && styles.connected}>{CONNECTION_LABELS[status]}</Text>{environment.badge ? `  ·  ${environment.badge}` : ''}
         </Text>
       </View>
       <RemoteControlConsentPrompt />

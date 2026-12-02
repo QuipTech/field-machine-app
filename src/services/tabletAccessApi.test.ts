@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import tabletAccessApi from './tabletAccessApi';
+import environment from '../config/environment';
 
 const TOKEN = 'a'.repeat(43);
 const reply = (status: number, body: unknown, headers: Record<string, string> = {}) =>
@@ -21,7 +22,7 @@ test('register sends only contract fields and parses the reply', async () => {
   const result = await tabletAccessApi.register('Rk7p-Q2mW-x9tH');
   expect(result).toEqual({ kind: 'ok', value: { fieldId: '482915307', tabletToken: TOKEN } });
   const [url, options] = mockFetch.mock.calls[0];
-  expect(url).toBe('https://staging-api.quiptechfield.com.au/mc/device/register');
+  expect(url).toBe(`${environment.apiBaseUrl}/mc/device/register`);
   expect(options.headers.Authorization).toBeUndefined();
   expect(Object.keys(JSON.parse(options.body)).sort()).toEqual(['appVersion', 'password', 'platform']);
 });

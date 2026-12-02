@@ -1,4 +1,5 @@
 import postPublicJson from './apiClient';
+import environment from '../config/environment';
 
 const originalFetch = globalThis.fetch;
 const mockFetch = jest.fn();
@@ -41,11 +42,11 @@ test('explains an uncertain outcome after network failure', async () => {
   );
 });
 
-test('sends staging JSON without sign-in credentials', async () => {
+test('sends JSON without sign-in credentials', async () => {
   respondWith(201, { result: 'ok' });
   await postPublicJson('/mc/device/pair', { code: '123456' });
   expect(mockFetch).toHaveBeenCalledWith(
-    'https://staging-api.quiptechfield.com.au/mc/device/pair',
+    `${environment.apiBaseUrl}/mc/device/pair`,
     expect.objectContaining({ method: 'POST', body: '{"code":"123456"}' }),
   );
 });

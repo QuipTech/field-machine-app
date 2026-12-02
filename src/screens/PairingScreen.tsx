@@ -5,6 +5,7 @@ import PairingCodeForm from '../features/pairing/PairingCodeForm';
 import usePairingStore from '../features/pairing/usePairingStore';
 import styles from '../features/pairing/pairingStyles';
 import useConnectionStore from '../features/connection/useConnectionStore';
+import environment from '../config/environment';
 
 const PairingScreen = ({ isSettings = false }: { isSettings?: boolean }) => {
   const pairing = usePairingStore();
@@ -33,7 +34,7 @@ const PairingScreen = ({ isSettings = false }: { isSettings?: boolean }) => {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.container}>
       <Text style={styles.title}>{isSettings ? 'Tablet settings' : 'FIELD Machine'}</Text>
-      {!isSettings && <Text style={styles.text}>STAGING · Tablet pairing</Text>}
+      {!isSettings && <Text style={styles.text}>{environment.badge ? `${environment.badge.toUpperCase()} · ` : ''}Tablet pairing</Text>}
       <View style={styles.card}>
         <Text style={styles.heading}>
           {isPaired
