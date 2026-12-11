@@ -124,6 +124,20 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
           onSignal: recordPeerSignal,
           onStatus: setStatus,
           onControlMessage: message => controlHandler.current(message),
+          // A closed signaling socket is reopened with a fresh signed URL; capture stays.
+          refreshConnection: async () => {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), PREPARATION_TIMEOUT_MS);
+            try {
+              return await getRemoteMediaConnection(deviceToken, sessionId, controller.signal, httpStatus => {
+                recordSessionDiagnostic('remote:connection', `refresh_http_${httpStatus}`);
+              });
+            } catch {
+              return null;
+            } finally {
+              clearTimeout(timeout);
+            }
+          },
           onStop: message => {
             stopPeer.current = undefined;
             setError(message);
