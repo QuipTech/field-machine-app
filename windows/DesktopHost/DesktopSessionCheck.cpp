@@ -12,7 +12,7 @@ using winrt::Windows::Data::Json::JsonObject;
 using winrt::Windows::Data::Json::JsonValueType;
 
 constexpr wchar_t CurrentSessionUrl[] =
-    L"https://staging-api.quiptechfield.com.au/mc/device/remote-sessions/current";
+    L"https://api.quiptechfield.com.au/mc/device/remote-sessions/current";
 }
 
 SessionGrant CheckRemoteSession(std::string const &deviceToken, std::string const &sessionId) {

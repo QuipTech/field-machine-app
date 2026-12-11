@@ -13,8 +13,8 @@ using winrt::Windows::Data::Json::JsonValue;
 using winrt::Windows::Security::Credentials::PasswordCredential;
 using winrt::Windows::Security::Credentials::PasswordVault;
 
-constexpr wchar_t Resource[] = L"FIELD.Machine.Staging.LTSC";
-constexpr wchar_t Key[] = L"pairing.staging.v1";
+constexpr wchar_t Resource[] = L"FIELD.Machine.Production.LTSC";
+constexpr wchar_t Key[] = L"pairing.production.v1";
 
 PasswordCredential ReadCredential(PasswordVault const &vault) {
     try {

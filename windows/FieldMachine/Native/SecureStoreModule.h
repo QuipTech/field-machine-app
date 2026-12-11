@@ -8,13 +8,13 @@ REACT_MODULE(SecureStoreModule, L"FieldMachineSecureStore")
 struct SecureStoreModule {
   // Computer name scopes the credential to this tablet, including unpackaged builds.
   static winrt::hstring Resource(std::string const &key) {
-    if (key != "pairing.staging.v1") {
+    if (key != "pairing.production.v1") {
       throw std::invalid_argument("Unsupported secure storage key.");
     }
     wchar_t computerName[MAX_COMPUTERNAME_LENGTH + 1]{};
     DWORD nameLength = MAX_COMPUTERNAME_LENGTH + 1;
     winrt::check_bool(GetComputerNameW(computerName, &nameLength));
-    return winrt::hstring(std::wstring(L"FIELD.Machine.Staging:") + computerName);
+    return winrt::hstring(std::wstring(L"FIELD.Machine.Production:") + computerName);
   }
 
   REACT_METHOD(read)

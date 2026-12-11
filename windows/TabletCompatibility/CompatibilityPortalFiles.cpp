@@ -17,7 +17,7 @@ using winrt::Windows::Data::Json::JsonArray;
 
 std::vector<StorageFile> selection;
 bool isPicking = false;
-constexpr char UploadUrl[] = "https://staging-api.quiptechfield.com.au/mc/device/files";
+constexpr char UploadUrl[] = "https://api.quiptechfield.com.au/mc/device/files";
 
 winrt::Windows::Foundation::IAsyncOperation<JsonArray> Pick(HWND window) {
     if (isPicking) throw winrt::hresult_illegal_method_call();
