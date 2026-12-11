@@ -2,14 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import WebView from 'react-native-webview';
 import ActionButton from '../../components/ActionButton';
-import openScreenPickerOrigin from '../../native/openScreenPickerOrigin.windows';
-import getRemoteMediaConnection from '../../services/getRemoteMediaConnection';
 import type { RemoteMediaConnection } from '../../services/getRemoteMediaConnection';
-import requestStreamingResponse from '../../services/requestStreamingResponse.windows';
 import useScreenPeerHeartbeat from './useScreenPeerHeartbeat';
 import recordSessionDiagnostic from '../connection/sessionDiagnostics';
 import type { ScreenPeerProps } from './ScreenPeer';
-import screenPeerPage from './screenPeerPage';
+import usePagePreparation from './usePagePreparation.windows';
+import useSignalingRefresh from './useSignalingRefresh';
 import useDesktopControl from './useDesktopControl';
 import handleScreenPickerMessage from './handleScreenPickerMessage';
 
@@ -39,6 +37,7 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
   const owner = selectedSurface === 'monitor' && page && isConnected && !error && canControl && page.connection.controlAllowed
     ? `${sessionId}:${page.url}:${attempt}` : undefined;
   const { isControlReady, onControlMessage } = useDesktopControl(owner);
+  const refreshConnection = useSignalingRefresh(deviceToken, sessionId);
   useEffect(() => {
     if (hasUnconfirmedSession) {
       setPage(undefined);
@@ -62,11 +61,7 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
     if (!page || error) {
       return;
     }
-    if (!isConnected && injectedUrl.current === page.url) {
-      setPage(undefined);
-      setError(CONNECTION_INTERRUPTED);
-      recordSessionDiagnostic('remote:connection', 'paused_socket_disconnected');
-    } else if (isConnected && loadedUrl === page.url && injectedUrl.current !== page.url && webView.current) {
+    if (isConnected && loadedUrl === page.url && injectedUrl.current !== page.url && webView.current) {
       injectedUrl.current = page.url;
       recordSessionDiagnostic('remote:picker', 'bootstrap_dispatched');
       webView.current.injectJavaScript(
@@ -86,67 +81,9 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
     }, 10000);
     return () => clearTimeout(timeout);
   }, [isConnected, page, error, loadedUrl]);
-  useEffect(() => {
-    const controller = new AbortController();
-    let stopped = false;
-    let settled = false;
-    let stage: 'connection' | 'picker' = 'connection';
-    recordSessionDiagnostic('remote:connection', 'request_started');
-    const timeout = setTimeout(() => {
-      stopped = true;
-      settled = true;
-      controller.abort();
-      recordSessionDiagnostic(`remote:${stage}`, 'preparation_timeout');
-      setError(stage === 'connection'
-        ? 'The streaming connection API did not finish responding.'
-        : 'Windows did not finish starting the local screen picker.');
-    }, 10000);
-    const startedAt = Date.now();
-    getRemoteMediaConnection(deviceToken, sessionId, controller.signal, status => {
-      recordSessionDiagnostic('remote:connection', `http_${status}`);
-    }, requestStreamingResponse, (step, elapsed) => {
-      recordSessionDiagnostic('remote:connection', `${step}_after_${elapsed}_ms`);
-    })
-      .then(async connection => {
-        if (stopped) {
-          return;
-        }
-        const elapsed = Date.now() - startedAt;
-        recordSessionDiagnostic('remote:connection', `validated_after_${elapsed}_ms`);
-        if (elapsed >= 10000) {
-          throw new Error('The streaming credentials arrived after the preparation deadline. Retry screen sharing.');
-        }
-        recordSessionDiagnostic('remote:connection', 'response_validated');
-        stage = 'picker';
-        setPreparation('Starting the Windows screen picker…');
-        recordSessionDiagnostic('remote:picker', 'opening_local_origin');
-        const url = await openScreenPickerOrigin(screenPeerPage);
-        if (!stopped) {
-          recordSessionDiagnostic('remote:picker', 'local_origin_ready');
-          setPage({ url, connection });
-        }
-      })
-      .catch((failure: unknown) => {
-        if (!stopped) {
-          recordSessionDiagnostic(`remote:${stage}`, 'preparation_failed');
-          setError(failure instanceof Error ? failure.message : 'Could not prepare the screen picker.');
-        }
-      })
-      .finally(() => {
-        settled = true;
-        clearTimeout(timeout);
-      });
-    return () => {
-      stopped = true;
-      if (!settled) {
-        recordSessionDiagnostic(`remote:${stage}`, 'preparation_cancelled');
-      }
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [deviceToken, sessionId, attempt]);
+  usePagePreparation({ deviceToken, sessionId, attempt, setPage, setError, setPreparation });
 
-  if (error || !page || (!isConnected && injectedUrl.current === page.url)) {
+  if (error || !page) {
     return (
       <View>
         <Text accessibilityLiveRegion="polite">
@@ -158,6 +95,7 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
   }
   return (
     <View>
+      {!isConnected && <Text accessibilityLiveRegion="polite">Reconnecting…</Text>}
       {owner && !isControlReady && <Text>Remote control unavailable. Check that one monitor is connected.</Text>}
       {loadedUrl !== page.url && (
         <Text accessibilityLiveRegion="polite">
@@ -183,6 +121,12 @@ const ScreenPeer = ({ sessionId, deviceToken, isConnected, canControl }: ScreenP
           handleScreenPickerMessage(event.nativeEvent.data, {
             setIsChoosingScreen, setSelectedSurface, onLoaded: () => setLoadedUrl(page.url),
             onControlMessage, retry,
+            // Same session, new signed URL: the page keeps its capture and never asks for the screen again.
+            refreshSignaling: () => refreshConnection(fresh => webView.current?.injectJavaScript(
+              `window.updateFieldConnection?.(${JSON.stringify(fresh && {
+                ...fresh, controlAllowed: canControl && fresh.controlAllowed,
+              })}); true;`,
+            )),
           });
         }}
         onError={() => {

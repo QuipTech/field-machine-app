@@ -10,12 +10,13 @@ import type { ScreenPeerProps } from './ScreenPeer';
 import useDesktopControl from './useDesktopControl';
 import useDesktopSource from './useDesktopSource';
 import useScreenPeerHeartbeat from './useScreenPeerHeartbeat';
+import useSignalingRefresh from './useSignalingRefresh';
 
 const pickerStyle = { border: 0, width: '100%', height: 160 };
 
 export const supportsDesktopControl = true;
 
-const ConnectedScreenPeer = ({ deviceToken, sessionId, canControl, transferPairing }: ScreenPeerProps) => {
+const ConnectedScreenPeer = ({ deviceToken, sessionId, canControl, transferPairing, isConnected }: ScreenPeerProps) => {
   const frame = useRef<HTMLIFrameElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [isReady, setIsReady] = useState(false);
@@ -32,10 +33,11 @@ const ConnectedScreenPeer = ({ deviceToken, sessionId, canControl, transferPairi
   const owner = canMountPicker && selectedSurface === 'monitor' && isControlAllowed
     ? `${sessionId}:${attempt}` : undefined;
   const { isControlReady, onControlMessage } = useDesktopControl(owner);
+  const refreshConnection = useSignalingRefresh(deviceToken, sessionId);
   // Control updates must not rerun the picker effect, whose cleanup stops sharing.
-  const control = useRef({ isControlAllowed, onControlMessage, desktop });
+  const control = useRef({ isControlAllowed, onControlMessage, desktop, refreshConnection });
   useLayoutEffect(() => {
-    control.current = { isControlAllowed, onControlMessage, desktop };
+    control.current = { isControlAllowed, onControlMessage, desktop, refreshConnection };
   });
 
   const retry = () => {
@@ -104,6 +106,11 @@ const ConnectedScreenPeer = ({ deviceToken, sessionId, canControl, transferPairi
         setSelectedSurface,
         onControlMessage: message => control.current.onControlMessage(message),
         retry,
+        // Same session, new signed URL: the page keeps its capture and never asks for the screen again.
+        refreshSignaling: () => control.current.refreshConnection(fresh => picker.postMessage({
+          type: 'update-connection',
+          connection: fresh && { ...fresh, controlAllowed: control.current.isControlAllowed && fresh.controlAllowed },
+        }, LTSC_PICKER_ORIGIN)),
       });
     };
     window.addEventListener('message', onMessage);
@@ -127,6 +134,7 @@ const ConnectedScreenPeer = ({ deviceToken, sessionId, canControl, transferPairi
   return (
     <View>
       {!isReady && <Text accessibilityLiveRegion="polite">Preparing screen sharing…</Text>}
+      {!isConnected && <Text accessibilityLiveRegion="polite">Reconnecting…</Text>}
       {desktop.isServiceMissing && (
         <Text accessibilityLiveRegion="polite">
           Sharing this Windows user only. Install FIELD Machine for all users to keep sharing and control after a user switch.
@@ -147,8 +155,14 @@ const ConnectedScreenPeer = ({ deviceToken, sessionId, canControl, transferPairi
   );
 };
 
-const ScreenPeer = (props: ScreenPeerProps) => props.isConnected
-  ? <ConnectedScreenPeer {...props} />
-  : <Text accessibilityLiveRegion="polite">Screen sharing stopped. Waiting for the tablet to reconnect…</Text>;
+// Once started, a dropped tablet connection must not unmount the picker: that would
+// stop capture and make the operator choose the screen again after the reconnect.
+const ScreenPeer = (props: ScreenPeerProps) => {
+  const hasStarted = useRef(false);
+  if (props.isConnected) hasStarted.current = true;
+  return props.isConnected || hasStarted.current
+    ? <ConnectedScreenPeer {...props} />
+    : <Text accessibilityLiveRegion="polite">Waiting for the tablet to connect…</Text>;
+};
 
 export default ScreenPeer;

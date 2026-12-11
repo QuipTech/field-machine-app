@@ -7,6 +7,8 @@ interface Handlers {
   onLoaded: () => void;
   onControlMessage: (message: string) => void;
   retry: () => void;
+  // The page needs a fresh signed signaling URL for the same session.
+  refreshSignaling: () => void;
 }
 
 const handleScreenPickerMessage = (message: string, handlers: Handlers) => {
@@ -26,6 +28,10 @@ const handleScreenPickerMessage = (message: string, handlers: Handlers) => {
       break;
     case 'reconnect-screen-peer':
       handlers.retry();
+      break;
+    case 'signaling-url-needed':
+      recordSessionDiagnostic('remote:signaling', 'url_refresh_requested');
+      handlers.refreshSignaling();
       break;
     default:
       handlers.onControlMessage(message);
