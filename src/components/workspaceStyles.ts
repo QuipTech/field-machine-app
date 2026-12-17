@@ -23,9 +23,8 @@ const workspaceStyles = StyleSheet.create({
   tabLabelActive: { color: colors.text },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   connected: { color: colors.accent, fontWeight: '700' },
-  receipt: { borderTopWidth: 1, borderColor: colors.border, paddingVertical: 12 },
+  section: { marginTop: 8, marginBottom: 12 },
   fileName: { color: colors.primaryDark, fontSize: 17, fontWeight: '700' },
-  sent: { color: colors.success, fontSize: 15, marginTop: 4 },
 });
 
 export default workspaceStyles;

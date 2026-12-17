@@ -2,6 +2,7 @@
 #include <Shellapi.h>
 #include <cmath>
 #include "CompatibilityFileBridge.h"
+#include "CompatibilityLibrary.h"
 #include "../FieldMachine/Native/DesignDeliveryDownload.h"
 #include "../FieldMachine/Native/DesignDeliveryStorage.h"
 
@@ -29,6 +30,10 @@ winrt::Windows::Foundation::IAsyncOperation<IJsonValue> RunDesignOperation(JsonO
     if (operation == L"stop") {
         ++*generation;
         co_return JsonValue::CreateNullValue();
+    }
+    if (operation == L"listLibrary" || operation == L"keepSent" || operation == L"openLibrary" ||
+        operation == L"openLibraryFile") {
+        co_return co_await RunLibraryOperation(std::move(message));
     }
     auto scope = String(message, L"scope");
     if (operation == L"readJournal") {

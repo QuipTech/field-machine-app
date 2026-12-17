@@ -69,6 +69,7 @@
     <ClCompile Include="CompatibilityAccessStorage.cpp" Condition="'$(FieldMachineCompatibilityApp)' == 'true'" />
     <ClCompile Include="CompatibilityDesktopLocal.cpp" Condition="'$(FieldMachineCompatibilityApp)' == 'true'" />
     <ClCompile Include="..\DesktopHost\DesktopCapture.cpp" Condition="'$(FieldMachineCompatibilityApp)' == 'true'" />
+    <ClCompile Include="CompatibilityLibrary.cpp" Condition="'$(FieldMachineCompatibilityApp)' == 'true'" />
     <ClCompile Include="CompatibilityDesign.cpp" Condition="'$(FieldMachineCompatibilityApp)' == 'true'" />
     <ClCompile Include="CompatibilityPortalFiles.cpp" Condition="'$(FieldMachineCompatibilityApp)' == 'true'" />
     <ClCompile Include="..\FieldMachine\Native\DesignDeliveryDownload.cpp" Condition="'$(FieldMachineCompatibilityApp)' == 'true'" />

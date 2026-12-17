@@ -76,7 +76,7 @@ std::wstring SendPanelFile(std::wstring const &path) {
     if (!IsAllowedFile(file)) return name + L" is not supported. Use PDF, DOC, DOCX, JPG, PNG or HEIC.";
     std::error_code error;
     const auto size = Native::fs::file_size(file, error);
-    if (error || size == 0 || size > Native::MaxPortalFileSize) return name + L" must be between 1 byte and 20 MiB.";
+    if (error || size == 0 || size > Native::MaxPortalFileSize) return name + L" must be between 1 byte and 50 MB.";
     std::ifstream input(file, std::ios::binary);
     std::vector<uint8_t> bytes(static_cast<size_t>(size));
     if (!input.read(reinterpret_cast<char *>(bytes.data()), static_cast<std::streamsize>(size))) {

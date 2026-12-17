@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { z } from 'zod';
 import usePairingStore from '../pairing/usePairingStore';
 import useConnectionStore from '../connection/useConnectionStore';
 import getTransferPairing from '../portal-transfer/getTransferPairing';
 import native from '../../native/DesignDelivery';
 import designApi from './designApi';
+import useLibraryRevision from '../file-library/useLibraryRevision';
 import { journalSchema, type ActiveProject } from './designState';
 import runDelivery from './runDelivery';
 import checkDeliveryActive from './checkDeliveryActive';
@@ -104,11 +106,14 @@ const useDesignDelivery = () => {
           if (!journal.pending) {
             const delivery = await api.next();
             if (delivery) {
-              publish(`Downloading ${delivery.project}…`);
+              const bytes = delivery.files.reduce((total, file) => total + file.sizeBytes, 0);
+              const size = (bytes / (1024 * 1024)).toFixed(1);
+              publish(`Downloading ${delivery.project} (${size} MB)…`);
               journal = await runDelivery(delivery, journal, nextScope, api, storage, signal);
               checkDeliveryActive(signal);
               await storage.writeJournal(nextScope, JSON.stringify(journal));
               projects = journal.projects;
+              useLibraryRevision.getState().bump();
             }
           }
           if (journal.pending) {
@@ -123,11 +128,13 @@ const useDesignDelivery = () => {
             publish(idleMessage);
           }
           delay = 1000;
-        } catch {
+        } catch (cause) {
           if (!signal.aborted) {
+            const reason = cause instanceof z.ZodError ? 'The Portal sent data this tablet cannot read.'
+              : cause instanceof Error ? cause.message : 'Delivery interrupted.';
             setView(previous => ({ scope: nextScope,
               projects: projects ?? (previous?.scope === nextScope ? previous.projects : []),
-              message: 'Delivery interrupted. Retrying…' }));
+              message: `${reason} Retrying…` }));
             next = delay + Math.random() * delay / 2;
             delay = Math.min(delay * 2, 60000);
           }

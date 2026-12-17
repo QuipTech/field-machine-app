@@ -93,23 +93,44 @@ class DesignDeliveryModule(private val context: ReactApplicationContext) :
     promise.reject(ERROR_CODE, "Opening project folders is not available on Android.")
   }
 
-  /** Android only: lists a project's files so each can be opened in another app. */
+  /** Android only: saves newly received files, then lists every received and sent file. */
   @ReactMethod
-  fun listFiles(scope: String, delivery: String, project: String, promise: Promise) {
+  fun listLibrary(scope: String, machine: String, promise: Promise) {
     journalWorker.execute {
       try {
         val files = Arguments.createArray()
-        DesignFileOpener.list(DesignStorage.version(context, scope, project, delivery)).forEach(files::pushString)
+        FileLibrary.list(context, scope).forEach { entry ->
+          files.pushMap(
+            Arguments.createMap().apply {
+              putString("name", entry.file.name)
+              putDouble("sizeBytes", entry.file.length().toDouble())
+              putDouble("modifiedAt", entry.file.lastModified().toDouble())
+              putString("direction", entry.direction)
+            },
+          )
+        }
         promise.resolve(files)
       } catch (error: Exception) {
-        promise.reject(ERROR_CODE, "Could not list the project files.", error)
+        promise.reject(ERROR_CODE, "Could not list the files.", error)
       }
     }
   }
 
-  /** Android only: shows the system "Open with" chooser for one delivered file. */
   @ReactMethod
-  fun openFile(scope: String, delivery: String, project: String, path: String, promise: Promise) {
+  fun keepSent(scope: String, transferId: String, machine: String, promise: Promise) {
+    journalWorker.execute {
+      try {
+        FileLibrary.keepSent(context, scope, transferId)
+        promise.resolve(null)
+      } catch (error: Exception) {
+        promise.reject(ERROR_CODE, "Could not keep a copy of the sent file.", error)
+      }
+    }
+  }
+
+  /** Android only: shows the system "Open with" chooser for one saved file. */
+  @ReactMethod
+  fun openLibraryFile(scope: String, machine: String, direction: String, name: String, promise: Promise) {
     val activity = context.currentActivity
     if (activity == null) {
       promise.reject(ERROR_CODE, "Could not open the file.")
@@ -117,8 +138,7 @@ class DesignDeliveryModule(private val context: ReactApplicationContext) :
     }
     activity.runOnUiThread {
       try {
-        val version = DesignStorage.version(context, scope, project, delivery)
-        DesignFileOpener.open(activity, DesignStorage.file(context, version, path))
+        DesignFileOpener.open(activity, FileLibrary.file(context, scope, direction, name))
         promise.resolve(null)
       } catch (error: ActivityNotFoundException) {
         promise.reject(ERROR_CODE, "No app on this tablet can open this file.", error)

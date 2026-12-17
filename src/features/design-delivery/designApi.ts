@@ -27,7 +27,7 @@ const designApi = (token: () => string, signal: AbortSignal) => {
         signal: controller.signal,
       });
       if (response.status !== 200) {
-        throw new Error('Design service could not complete the request.');
+        throw new Error(`Design service could not complete the request (HTTP ${response.status}).`);
       }
       return await response.json();
     } finally {

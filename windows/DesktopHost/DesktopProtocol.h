@@ -13,7 +13,7 @@ inline constexpr wchar_t PanelPipePrefix[] = L"\\\\.\\pipe\\FieldMachinePanel-";
 inline constexpr wchar_t AppFileName[] = L"FieldMachine-LTSC2019-Pairing-x64.exe";
 inline constexpr wchar_t HostFileName[] = L"FieldMachineDesktop.exe";
 inline constexpr wchar_t ServiceName[] = L"FieldMachineDesktop";
-inline constexpr uint32_t MaxMessage = 24 * 1024 * 1024;
+inline constexpr uint32_t MaxMessage = 56 * 1024 * 1024;
 // Local users may connect; every peer is verified by its executable path.
 inline constexpr wchar_t PipeSecurity[] = L"D:P(A;;GA;;;SY)(A;;GRGW;;;AU)";
 // Lets non-elevated peers read the image path of the SYSTEM agent.

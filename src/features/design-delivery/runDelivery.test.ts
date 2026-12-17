@@ -72,3 +72,13 @@ test('fails conflicting Windows manifest paths before staging', async () => {
   expect(result.pending?.result.status).toBe('failed');
   expect(storage.prepare).not.toHaveBeenCalled();
 });
+
+test('fails a file over the size limit without downloading it', async () => {
+  const { api, storage, controller } = setup();
+  const large = { ...delivery, files: [{ ...delivery.files[0], sizeBytes: 50 * 1024 * 1024 + 1 }] };
+  const result = await runDelivery(large, journal, 'scope', api, storage, controller.signal);
+  expect(result.pending?.result).toEqual({
+    status: 'failed', error: 'surfaces/design.dxf is larger than the 50 MB limit.',
+  });
+  expect(storage.download).not.toHaveBeenCalled();
+});

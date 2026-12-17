@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import ActionButton from '../components/ActionButton';
 import useConnectionStore from '../features/connection/useConnectionStore';
-import DesignProjects from '../features/design-delivery/DesignProjects';
+import FilesCard from '../features/file-library/FilesCard';
 import type useDesignDelivery from '../features/design-delivery/useDesignDelivery';
 import usePairingStore from '../features/pairing/usePairingStore';
 import type { PairedDevice } from '../features/pairing/pairingSchema';
@@ -83,9 +83,9 @@ const MachineWorkspace = ({ device, delivery }: Props) => {
           <ScrollView contentContainerStyle={styles.page}>
             <Text accessibilityRole="header" style={styles.title}>Files</Text>
             {designStorage && (
-              <DesignProjects
+              <FilesCard
                 scope={scope}
-                projects={currentDelivery?.projects ?? []}
+                machine={device.machine.label}
                 message={deliveryMessage}
               />
             )}
@@ -107,10 +107,10 @@ const MachineWorkspace = ({ device, delivery }: Props) => {
           <ScrollView contentContainerStyle={styles.page}>
             {tab === 'Home' ? (
               <HomeScreen
+                scope={scope}
                 machineLabel={device.machine.label}
                 connectionLabel={CONNECTION_LABELS[status]}
                 isConnected={status === 'connected'}
-                projects={currentDelivery?.projects}
                 deliveryMessage={deliveryMessage}
                 onOpenFiles={() => setTab('Files')}
                 onOpenSupport={() => setTab('Remote Support')}

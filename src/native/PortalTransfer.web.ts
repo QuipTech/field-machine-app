@@ -17,7 +17,7 @@ const portalTransfer = {
     await ltscNativeRequest(service, 'remove', z.null(), { pairing, transferId });
   },
   upload: (_url: string, token: string, pairing: string, transferId: string) =>
-    ltscNativeRequest(service, 'upload', responseSchema, { token, pairing, transferId }, 320000),
+    ltscNativeRequest(service, 'upload', responseSchema, { token, pairing, transferId }, 920000),
   subscribe: (listener: (id: string, percent: number) => void) => {
     const view = getLtscWebView();
     const onMessage = (event: { data: unknown }) => {

@@ -2,6 +2,7 @@ import type designApi from './designApi';
 import type native from '../../native/DesignDelivery';
 import type { Delivery, Journal } from './designState';
 import checkDeliveryActive from './checkDeliveryActive';
+import { MAX_FILE_BYTES, MAX_FILE_LABEL } from '../../config/fileLimits';
 
 const runDelivery = async (delivery: Delivery, journal: Journal, scope: string,
   api: ReturnType<typeof designApi>, storage: NonNullable<typeof native>, signal: AbortSignal): Promise<Journal> => {
@@ -16,6 +17,10 @@ const runDelivery = async (delivery: Delivery, journal: Journal, scope: string,
     return segments.slice(0, -1).some((_, index) => unique.has(segments.slice(0, index + 1).join('/')));
   })) {
     return failed('The design contains conflicting file paths.');
+  }
+  const oversized = files.find(file => file.sizeBytes > MAX_FILE_BYTES);
+  if (oversized) {
+    return failed(`${oversized.path} is larger than the ${MAX_FILE_LABEL} limit.`);
   }
   await storage.prepare(scope, id, projectId);
   checkDeliveryActive(signal);
@@ -44,7 +49,7 @@ const runDelivery = async (delivery: Delivery, journal: Journal, scope: string,
         return failed(result === 'checksum' ? 'A design file failed its integrity check.' :
           'A design file could not be saved. Check the package and tablet storage.');
       }
-      throw new Error('Design download will retry.');
+      throw new Error(`Could not download ${file.path} (${result}).`);
     }
   }
   return {

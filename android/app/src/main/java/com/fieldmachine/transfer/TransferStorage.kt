@@ -11,7 +11,7 @@ import java.util.Locale
  * (java.nio symlink checks need API 26; minSdk is 24).
  */
 object TransferStorage {
-  const val MAX_PORTAL_FILE_SIZE = 20_971_520L
+  const val MAX_PORTAL_FILE_SIZE = 52_428_800L
 
   private val PAIRING_PATTERN = Regex("[a-z0-9-]+_[0-9a-fA-F-]{36}_[0-9a-fA-F-]{36}")
   private val TRANSFER_ID_PATTERN =

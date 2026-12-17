@@ -16,17 +16,6 @@ import java.util.Locale
 object DesignFileOpener {
   private const val AUTHORITY_SUFFIX = ".designfiles"
 
-  /** Relative "/"-separated paths of every file in a delivered project version. */
-  fun list(version: File): List<String> {
-    if (!version.isDirectory) return emptyList()
-    val prefix = version.canonicalPath + File.separator
-    return version.walkTopDown()
-      .filter { it.isFile }
-      .map { it.canonicalPath.removePrefix(prefix).replace(File.separatorChar, '/') }
-      .sorted()
-      .toList()
-  }
-
   /** Throws ActivityNotFoundException when no installed app can open the file. */
   fun open(activity: Activity, file: File) {
     require(file.isFile) { "Missing design file." }

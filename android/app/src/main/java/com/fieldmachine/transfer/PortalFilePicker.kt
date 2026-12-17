@@ -11,7 +11,7 @@ import java.io.File
 
 /**
  * Wraps the Storage Access Framework picker for PortalTransferModule:
- * builds the intent, validates the picked files (type and 20 MiB limit),
+ * builds the intent, validates the picked files (type and 50 MB limit),
  * remembers them until stage(), and copies one into the queue.
  */
 class PortalFilePicker(private val context: Context) {
@@ -38,7 +38,7 @@ class PortalFilePicker(private val context: Context) {
       }
       val picked = pickedUris(data).map { uri -> describe(uri) }
       if (picked.any { it == null }) {
-        promise.reject(ERROR_CODE, "Each file must be 20 MiB or smaller. Choose the files again.")
+        promise.reject(ERROR_CODE, "Each file must be 50 MB or smaller. Choose the files again.")
         return
       }
       val valid = picked.filterNotNull()

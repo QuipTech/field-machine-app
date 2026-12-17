@@ -27,7 +27,7 @@ object PortalUpload {
     OkHttpClient.Builder()
       .followRedirects(false)
       .followSslRedirects(false)
-      .callTimeout(5, TimeUnit.MINUTES)
+      .callTimeout(15, TimeUnit.MINUTES)
       .build()
 
   /** Throws IllegalArgumentException for invalid input (reported as status 400). */

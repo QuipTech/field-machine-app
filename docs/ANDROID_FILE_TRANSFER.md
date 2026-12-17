@@ -26,12 +26,11 @@ JS changes:
 - `src/native/PortalTransfer.ts` and `src/native/DesignDelivery.ts` enable
   Android alongside Windows.
 - `src/app/MachineWorkspace.tsx` uses platform-neutral Files messages.
-- `src/features/design-delivery/DesignProjects.tsx` shows, on Android, a
-  `DesignProjectFiles` entry per project: **Show files** lists the project's
-  files and **Open <file>** opens one in another app through the system
-  "Open with" chooser (`listFiles` / `openFile` in
-  `delivery/DesignFileOpener.kt`, FileProvider authority
-  `com.fieldmachine.designfiles`, roots in `res/xml/design_file_paths.xml`).
+- `src/features/file-library/` lists every received and sent file with size and
+  date on Home and Files, in Received and Sent sections. Open uses the system "Open with"
+  chooser (`delivery/FileLibrary.kt`, `delivery/DesignFileOpener.kt`). Copies
+  stay in app storage under `<pairing>/Library/Received` and `/Sent`. On the
+  LTSC Windows build they are in `Documents\FIELD Machine\<machine>\`.
 - `src/features/pairing/pairingService.ts` sends `platform: "android"` on
   Android (backend acceptance confirmed; see `docs/API_NEEDED.md`).
 
@@ -40,7 +39,7 @@ JS changes:
 - `pick()` opens `ACTION_OPEN_DOCUMENT` with multi-select, filtered to PDF,
   DOC, DOCX, JPG/JPEG, PNG, and HEIC. The operator can browse any document
   provider on the tablet (Downloads, device storage, USB, cloud providers).
-- Each file must be 20 MiB or smaller and have an allowed extension.
+- Each file must be 50 MB or smaller and have an allowed extension.
 - `stage()` copies picked files into the app-private queue
   (`.<id>` draft folder renamed to `<id>` when complete), so the queue
   survives restarts and does not depend on content-URI permissions.
@@ -107,7 +106,7 @@ so symbolic links or `..` segments cannot escape it.
 4. Tap **Choose files**. Confirm the system picker opens, open Downloads,
    and select the PDF. Confirm its name appears with **Confirm and send**.
 5. Tap **Cancel selection**; confirm nothing is queued.
-6. Choose a file larger than 20 MiB; confirm the size error. Choose a
+6. Choose a file larger than 50 MB; confirm the size error. Choose a
    disallowed type from another provider; confirm the type error.
 7. Choose the PDF again and tap **Confirm and send**; confirm progress, then
    the file in **Sent files** and in the Portal for that machine.

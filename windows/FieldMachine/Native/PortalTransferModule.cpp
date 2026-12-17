@@ -36,7 +36,7 @@ winrt::fire_and_forget PortalTransferModule::Pick(React::ReactPromise<React::JSV
     for (auto const &file : files) {
       auto properties = co_await file.GetBasicPropertiesAsync();
       if (properties.Size() > MaxPortalFileSize) {
-        promise.Reject("Each file must be 20 MiB or smaller. Choose the files again.");
+        promise.Reject("Each file must be 50 MB or smaller. Choose the files again.");
         m_isPicking = false;
         co_return;
       }

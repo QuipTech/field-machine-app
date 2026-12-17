@@ -5,7 +5,7 @@
 
 namespace FieldMachine::Native {
 namespace fs = std::filesystem;
-inline constexpr uint64_t MaxPortalFileSize = 20971520;
+inline constexpr uint64_t MaxPortalFileSize = 52428800;
 inline constexpr wchar_t const *PortalExtensions[] = {
     L".pdf", L".doc", L".docx", L".jpg", L".jpeg", L".png", L".heic"};
 

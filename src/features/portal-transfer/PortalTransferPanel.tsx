@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import portalTransfer, { type PendingTransfer } from '../../native/PortalTransfer';
 import type { PairedDevice } from '../pairing/pairingSchema';
 import styles from '../pairing/pairingStyles';
+import { MAX_FILE_LABEL } from '../../config/fileLimits';
 import getTransferPairing from './getTransferPairing';
 import sendPendingTransfer from './sendPendingTransfer';
 
@@ -16,7 +17,6 @@ interface TransferStatus {
 }
 
 import ActionButton from '../../components/ActionButton';
-import SentFiles from './SentFiles';
 import UploadProgress from './UploadProgress';
 
 const PortalTransferPanel = ({ device }: Props) => {
@@ -26,7 +26,6 @@ const PortalTransferPanel = ({ device }: Props) => {
   const [statuses, setStatuses] = useState<Record<string, TransferStatus>>({});
   const [activeId, setActiveId] = useState<string>();
   const activeTransfer = useRef<string | undefined>(undefined);
-  const [historyRevision, setHistoryRevision] = useState(0);
   const [percent, setPercent] = useState(0);
   const [isBusy, setIsBusy] = useState(true);
   const [error, setError] = useState('');
@@ -102,7 +101,6 @@ const PortalTransferPanel = ({ device }: Props) => {
       if (typeof result === 'string') {
         setStatus(entry.id, { message: result, canRetry: true });
       } else if (result.status === 'sent') {
-        setHistoryRevision(revision => revision + 1);
         const note = 'cleanupFailed' in result ? ' Local cleanup is pending.' : '';
         setStatus(entry.id, { message: `Sent to Portal · ${result.receipt.fileName}${note}` });
       } else {
@@ -148,46 +146,43 @@ const PortalTransferPanel = ({ device }: Props) => {
   });
 
   return (
-    <>
-      <View style={styles.card}>
-        <Text style={styles.heading}>Send to Portal</Text>
-        <Text style={styles.text}>Destination: {device.machine.label}</Text>
-        <Text style={styles.text}>PDF, DOC, DOCX, JPG, JPEG, PNG and HEIC · 20 MiB per file</Text>
-        <ActionButton
-          title="Choose files"
-          disabled={isBusy}
-          onPress={() => run(async () => setSelection(await portalTransfer.pick()))}
-        />
-        {selection.length > 0 && (
-          <View style={styles.action}>
-            <Text style={styles.text}>{selection.join('\n')}</Text>
-            <ActionButton title="Confirm and send" disabled={isBusy} onPress={confirm} />
-            <ActionButton title="Cancel selection" disabled={isBusy} onPress={() => setSelection([])} />
-          </View>
-        )}
-        {error !== '' && (
-          <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
-        )}
-        {pending.map(entry => (
-          <View key={entry.id} style={styles.action}>
-            <Text style={styles.text}>
-              {entry.fileName} · {statuses[entry.id]?.message ?? 'Pending upload'}
-            </Text>
-            {activeId === entry.id && <UploadProgress percent={percent} />}
-            {activeId !== entry.id && statuses[entry.id]?.canRetry !== false && (
-              <ActionButton title="Retry upload" disabled={isBusy} onPress={() => retry(entry)} />
-            )}
-            <ActionButton title="Remove from queue" disabled={isBusy} onPress={() => discard(entry)} />
-          </View>
-        ))}
-        {Object.entries(statuses).map(([id, status]) =>
-          !pending.some(entry => entry.id === id) && (
-            <Text key={id} accessibilityLiveRegion="polite" style={styles.text}>{status.message}</Text>
-          ),
-        )}
-      </View>
-      <SentFiles pairing={pairing} revision={historyRevision} />
-    </>
+    <View style={styles.card}>
+      <Text style={styles.heading}>Send to Portal</Text>
+      <Text style={styles.text}>Destination: {device.machine.label}</Text>
+      <Text style={styles.text}>PDF, DOC, DOCX, JPG, JPEG, PNG and HEIC · {MAX_FILE_LABEL} per file</Text>
+      <ActionButton
+        title="Choose files"
+        disabled={isBusy}
+        onPress={() => run(async () => setSelection(await portalTransfer.pick()))}
+      />
+      {selection.length > 0 && (
+        <View style={styles.action}>
+          <Text style={styles.text}>{selection.join('\n')}</Text>
+          <ActionButton title="Confirm and send" disabled={isBusy} onPress={confirm} />
+          <ActionButton title="Cancel selection" disabled={isBusy} onPress={() => setSelection([])} />
+        </View>
+      )}
+      {error !== '' && (
+        <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+      )}
+      {pending.map(entry => (
+        <View key={entry.id} style={styles.action}>
+          <Text style={styles.text}>
+            {entry.fileName} · {statuses[entry.id]?.message ?? 'Pending upload'}
+          </Text>
+          {activeId === entry.id && <UploadProgress percent={percent} />}
+          {activeId !== entry.id && statuses[entry.id]?.canRetry !== false && (
+            <ActionButton title="Retry upload" disabled={isBusy} onPress={() => retry(entry)} />
+          )}
+          <ActionButton title="Remove from queue" disabled={isBusy} onPress={() => discard(entry)} />
+        </View>
+      ))}
+      {Object.entries(statuses).map(([id, status]) =>
+        !pending.some(entry => entry.id === id) && (
+          <Text key={id} accessibilityLiveRegion="polite" style={styles.text}>{status.message}</Text>
+        ),
+      )}
+    </View>
   );
 };
 

@@ -8,7 +8,7 @@ signed file URLs, and status contracts. Live acceptance requires staging access.
 ## Existing tablet upload
 
 - The paired Windows tablet can select, confirm, and queue PDF, DOC, DOCX,
-  JPG, JPEG, PNG, and HEIC files up to 20 MiB each. It shows progress and retries
+  JPG, JPEG, PNG, and HEIC files up to 50 MB each. It shows progress and retries
   the whole file with the same transfer ID.
 - The tablet uses the documented `POST /mc/device/files` contract. Confirm that
   staging has the required migration, that replaying a transfer ID returns the
@@ -42,3 +42,9 @@ each tablet. Interrupt 4G mid-download and verify resume, then try a file with
 a bad checksum and verify it never replaces the installed version. Roll back
 one machine and check both versions in the portal. Return an as-built or export
 manually and on schedule and check its machine and site association.
+
+## 50 MB limit: backend confirmation needed
+
+The tablet allows 50 MB (52,428,800 bytes) per file in both directions. The
+backend and Portal must accept the same size for `POST /mc/device/files` and
+design delivery uploads. Until then the tablet shows the server's error.

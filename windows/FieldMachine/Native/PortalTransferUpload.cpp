@@ -68,7 +68,7 @@ winrt::Windows::Foundation::IAsyncOperation<HttpResponseMessage> UploadPortalFil
   });
   using winrt::Windows::System::Threading::ThreadPoolTimer;
   auto timer = ThreadPoolTimer::CreateTimer(
-      [operation](auto const &) noexcept { operation.Cancel(); }, std::chrono::minutes(5));
+      [operation](auto const &) noexcept { operation.Cancel(); }, std::chrono::minutes(15));
   HttpResponseMessage response{nullptr};
   try {
     response = co_await operation;

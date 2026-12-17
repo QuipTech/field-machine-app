@@ -7,6 +7,8 @@ import usePairingStore from '../pairing/usePairingStore';
 import getTransferPairing from './getTransferPairing';
 
 import sentFileHistory from './sentFileHistory';
+import fileLibrary from '../../native/FileLibrary';
+import useLibraryRevision from '../file-library/useLibraryRevision';
 
 const getActiveDevice = (pairing: string) => {
   const { status, pairedDevice } = usePairingStore.getState();
@@ -84,6 +86,9 @@ const send = async (device: PairedDevice, id: string, onRetry: () => void) => {
           canRetry: true,
         };
       }
+      // A missing copy must not turn a successful upload into a failure.
+      await fileLibrary?.keepSent(pairing, id, device.machine.label).catch(() => undefined);
+      useLibraryRevision.getState().bump();
       const removed = await portalTransfer.remove(pairing, id).then(() => true, () => false);
       return removed ? result : { ...result, cleanupFailed: true };
     }
