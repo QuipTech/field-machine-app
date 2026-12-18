@@ -1,53 +1,43 @@
-import type { PairedDevice } from '../pairing/pairingSchema';
 import type { GgaFix } from './parseGga';
+import getTakenAt from './getTakenAt';
 
 export type GnssTrigger = 'session_start' | 'schedule';
 
-// Body proposed for POST /mc/device/gnss-readings (docs/GNSS_READINGS.md).
-export interface GnssReadingPayload {
-  machineId: string;
-  deviceId: string;
+// Body of POST /mc/device/gnss/readings. The backend rejects unknown fields
+// with a 400, takes machine, organisation and session from the device token,
+// and works out rtkFixed itself from fixQuality.
+export interface GnssReadingBody {
+  clientReadingId: string;
   trigger: GnssTrigger;
-  remoteSessionId: string | null;
-  readAt: string;
-  utcTime: string;
+  takenAt: string;
   latitude: number | null;
   longitude: number | null;
-  heightMeters: number | null;
-  geoidSeparationMeters: number | null;
+  heightM: number | null;
   fixQuality: number;
-  rtkStatus: 'fixed' | 'error';
   satellites: number;
   hdop: number | null;
-  source: 'mock-file' | 'serial';
 }
 
 interface PayloadInput {
-  device: PairedDevice;
+  clientReadingId: string;
   fix: GgaFix;
   trigger: GnssTrigger;
-  remoteSessionId?: string;
-  source: GnssReadingPayload['source'];
+  isFromReceiver: boolean;
   readAt: Date;
 }
 
-const buildGnssPayload = ({ device, fix, trigger, remoteSessionId, source, readAt }: PayloadInput):
-  GnssReadingPayload => ({
-  machineId: device.machine.id,
-  deviceId: device.deviceId,
+const buildGnssPayload = ({ clientReadingId, fix, trigger, isFromReceiver, readAt }: PayloadInput):
+  GnssReadingBody => ({
+  clientReadingId,
   trigger,
-  remoteSessionId: remoteSessionId ?? null,
-  readAt: readAt.toISOString(),
-  utcTime: fix.utcTime,
+  // The mock file's times are fixed samples, so test readings use the tablet clock.
+  takenAt: isFromReceiver ? getTakenAt(fix.utcTime, readAt) : readAt.toISOString(),
   latitude: fix.latitude,
   longitude: fix.longitude,
-  heightMeters: fix.heightMeters,
-  geoidSeparationMeters: fix.geoidSeparationMeters,
+  heightM: fix.heightMeters,
   fixQuality: fix.fixQuality,
-  rtkStatus: fix.isRtkFixed ? 'fixed' : 'error',
   satellites: fix.satellites,
   hdop: fix.hdop,
-  source,
 });
 
 export default buildGnssPayload;

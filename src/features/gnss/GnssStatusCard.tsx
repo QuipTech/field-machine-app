@@ -6,19 +6,22 @@ import describeGnssResult from './describeGnssResult';
 import useGnssStore from './useGnssStore';
 
 const SOURCE_TEXT = { 'mock-file': 'Test file (gnss-mock.nmea)', serial: 'Receiver COM port' };
+const SENDER_TEXT = { api: 'FIELD', mock: 'test log (gnss-mock-sent.jsonl)' };
+const ORIGIN_TEXT = { portal: 'Portal schedule', tablet: 'tablet test settings', default: 'default, Portal unreachable' };
 
 // Shows where readings come from, when the next scheduled one is due, and
 // the outcome of the last reading.
 const GnssStatusCard = () => {
-  const { source, scheduleTimes, nextScheduledAt, hasInvalidSettings, lastResult } = useGnssStore();
+  const { source, sender, scheduleTimes, scheduleOrigin, nextScheduledAt, hasInvalidSettings, lastResult } = useGnssStore();
   const last = lastResult ? describeGnssResult(lastResult) : undefined;
   return (
     <View style={styles.card}>
       <Text style={styles.heading}>Machine position (GNSS)</Text>
       <Text style={styles.body}>
-        A reading is taken when a remote session starts and daily at {scheduleTimes.join(' and ') || '—'} (tablet time).
+        A reading is taken when a remote session starts and daily at {scheduleTimes.join(', ') || '—'} (tablet time
+        {scheduleOrigin ? `, ${ORIGIN_TEXT[scheduleOrigin]}` : ''}).
       </Text>
-      {source && <Text style={styles.body}>Source: {SOURCE_TEXT[source]}</Text>}
+      {source && sender && <Text style={styles.body}>Source: {SOURCE_TEXT[source]} · Sent to: {SENDER_TEXT[sender]}</Text>}
       {nextScheduledAt && (
         <Text style={styles.body}>Next scheduled reading: {new Date(nextScheduledAt).toLocaleString()}</Text>
       )}

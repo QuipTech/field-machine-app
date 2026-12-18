@@ -9,19 +9,21 @@ const baudRateSchema = z.union([
 
 // Optional per-tablet overrides read from gnss-settings.json. "mock-file"
 // reads gnss-mock.nmea instead of the receiver, for testing without hardware.
+// sender "mock" writes readings to a local file instead of calling FIELD.
+// scheduleTimes, when set, replaces the Portal schedule (for quick tests).
 const gnssSettingsSchema = z.object({
   source: z.enum(['mock-file', 'serial']).default('mock-file'),
   port: z.string().regex(/^COM\d{1,3}$/).optional(),
   baudRate: baudRateSchema.default(gnssConfig.defaultBaudRate),
+  sender: z.enum(['api', 'mock']).default('api'),
   scheduleTimes: z.array(timeSchema).min(1).max(12).optional(),
-  // Test only: makes the mock sender fail so the skip path can be checked.
+  // Test only: makes every send fail so the skip path can be checked.
   simulateSendFailure: z.boolean().default(false),
 });
 
 export type GnssSettingsFile = z.infer<typeof gnssSettingsSchema>;
 
 export interface GnssSettings extends GnssSettingsFile {
-  scheduleTimes: string[];
   isFromFile: boolean;
   hasInvalidFile: boolean;
 }
