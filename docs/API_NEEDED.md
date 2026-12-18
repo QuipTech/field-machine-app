@@ -197,4 +197,4 @@ While the screen peer is mounted, POST `/mc/device/remote-sessions/{id}/heartbea
 sends `{ "interacted": false }` every 15 seconds. The adapter stops on a failed
 check or a response other than the same active session. Local input tracking
 is pending.
-GNSS readings propose two new endpoints; see [GNSS_READINGS.md](GNSS_READINGS.md).
+GNSS readings, schedule, time zone and duty: see [GNSS_READINGS.md](GNSS_READINGS.md).

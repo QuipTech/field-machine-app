@@ -5,16 +5,18 @@ const receiverWith = (settings: string | null) =>
   fakeGnssReceiver({ readSettings: jest.fn().mockResolvedValue(settings) });
 
 describe('loadGnssSettings', () => {
-  it('uses the mock file source and default schedule without a settings file', async () => {
-    await expect(loadGnssSettings(receiverWith(null))).resolves.toMatchObject({
-      source: 'mock-file', baudRate: 19200, scheduleTimes: ['07:00', '15:00'], isFromFile: false,
-    });
+  it('uses the mock file source and the API sender without a settings file', async () => {
+    const settings = await loadGnssSettings(receiverWith(null));
+    expect(settings).toMatchObject({ source: 'mock-file', sender: 'api', baudRate: 19200, isFromFile: false });
+    expect(settings.scheduleTimes).toBeUndefined();
   });
 
   it('applies valid overrides', async () => {
-    const text = JSON.stringify({ source: 'serial', port: 'COM4', baudRate: 38400, scheduleTimes: ['16:30'] });
+    const text = JSON.stringify({
+      source: 'serial', port: 'COM4', baudRate: 38400, sender: 'mock', scheduleTimes: ['16:30'],
+    });
     await expect(loadGnssSettings(receiverWith(text))).resolves.toMatchObject({
-      source: 'serial', port: 'COM4', baudRate: 38400, scheduleTimes: ['16:30'], isFromFile: true,
+      source: 'serial', port: 'COM4', baudRate: 38400, sender: 'mock', scheduleTimes: ['16:30'], isFromFile: true,
     });
   });
 

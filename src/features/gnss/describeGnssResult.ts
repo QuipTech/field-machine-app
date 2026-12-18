@@ -29,7 +29,7 @@ const describeGnssResult = (result: GnssResult) => {
       fix.isRtkFixed ? 'RTK Fixed' : `RTK error (fix quality ${fix.fixQuality})`,
       `Lat ${formatCoordinate(fix.latitude)}  Lon ${formatCoordinate(fix.longitude)}  Height ${fix.heightMeters ?? '—'} m`,
       `Satellites ${fix.satellites}  HDOP ${fix.hdop ?? '—'}  UTC ${fix.utcTime}`,
-      result.status === 'sent' ? 'Sent to FIELD (test sender).' : 'Send failed; this reading was skipped.',
+      result.status === 'sent' ? 'Sent.' : 'Send failed; this reading was skipped.',
     ],
   };
 };

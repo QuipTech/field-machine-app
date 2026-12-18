@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { GnssTrigger } from './buildGnssPayload';
 import type { GgaFix } from './parseGga';
 import type { GnssReadFailure } from './readGnssFix';
+import type { ScheduleOrigin } from './loadGnssSchedule';
 
 export interface GnssResult {
   trigger: GnssTrigger;
@@ -13,7 +14,9 @@ export interface GnssResult {
 
 interface GnssState {
   source?: 'mock-file' | 'serial';
+  sender?: 'api' | 'mock';
   scheduleTimes: string[];
+  scheduleOrigin?: ScheduleOrigin;
   nextScheduledAt?: string;
   hasInvalidSettings: boolean;
   lastResult?: GnssResult;

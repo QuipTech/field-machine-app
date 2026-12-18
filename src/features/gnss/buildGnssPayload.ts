@@ -1,50 +1,45 @@
-import type { PairedDevice } from '../pairing/pairingSchema';
 import type { GgaFix } from './parseGga';
 
 export type GnssTrigger = 'session_start' | 'schedule';
 
-// Body proposed for POST /mc/device/gnss-readings (docs/GNSS_READINGS.md).
-export interface GnssReadingPayload {
-  machineId: string;
-  deviceId: string;
+// Body of POST /mc/device/gnss/readings. The backend takes the machine,
+// organisation and session from the device token, so the body must not
+// include machine_id, org_id or session_id.
+export interface GnssReadingBody {
+  client_reading_id: string;
   trigger: GnssTrigger;
-  remoteSessionId: string | null;
-  readAt: string;
-  utcTime: string;
+  read_at: string;
+  utc_time: string;
   latitude: number | null;
   longitude: number | null;
-  heightMeters: number | null;
-  geoidSeparationMeters: number | null;
-  fixQuality: number;
-  rtkStatus: 'fixed' | 'error';
+  height_m: number | null;
+  geoid_separation_m: number | null;
+  fix_quality: number;
+  rtk_status: 'fixed' | 'error';
   satellites: number;
   hdop: number | null;
   source: 'mock-file' | 'serial';
 }
 
 interface PayloadInput {
-  device: PairedDevice;
+  clientReadingId: string;
   fix: GgaFix;
   trigger: GnssTrigger;
-  remoteSessionId?: string;
-  source: GnssReadingPayload['source'];
+  source: GnssReadingBody['source'];
   readAt: Date;
 }
 
-const buildGnssPayload = ({ device, fix, trigger, remoteSessionId, source, readAt }: PayloadInput):
-  GnssReadingPayload => ({
-  machineId: device.machine.id,
-  deviceId: device.deviceId,
+const buildGnssPayload = ({ clientReadingId, fix, trigger, source, readAt }: PayloadInput): GnssReadingBody => ({
+  client_reading_id: clientReadingId,
   trigger,
-  remoteSessionId: remoteSessionId ?? null,
-  readAt: readAt.toISOString(),
-  utcTime: fix.utcTime,
+  read_at: readAt.toISOString(),
+  utc_time: fix.utcTime,
   latitude: fix.latitude,
   longitude: fix.longitude,
-  heightMeters: fix.heightMeters,
-  geoidSeparationMeters: fix.geoidSeparationMeters,
-  fixQuality: fix.fixQuality,
-  rtkStatus: fix.isRtkFixed ? 'fixed' : 'error',
+  height_m: fix.heightMeters,
+  geoid_separation_m: fix.geoidSeparationMeters,
+  fix_quality: fix.fixQuality,
+  rtk_status: fix.isRtkFixed ? 'fixed' : 'error',
   satellites: fix.satellites,
   hdop: fix.hdop,
   source,

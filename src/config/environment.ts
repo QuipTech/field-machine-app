@@ -5,6 +5,8 @@ const environment = {
   badge: '',
   pairingPath: '/mc/device/pair',
   sessionPath: '/mc/device/session',
+  // Device-token endpoints for GNSS readings, schedule, time zone and duty.
+  gnssPath: '/mc/device/gnss',
   socketNamespace: '/machine-app',
   socketPath: '/socket.io',
   secureStorageKey: 'pairing.production.v1',
