@@ -1,48 +1,43 @@
 import type { GgaFix } from './parseGga';
+import getTakenAt from './getTakenAt';
 
 export type GnssTrigger = 'session_start' | 'schedule';
 
-// Body of POST /mc/device/gnss/readings. The backend takes the machine,
-// organisation and session from the device token, so the body must not
-// include machine_id, org_id or session_id.
+// Body of POST /mc/device/gnss/readings. The backend rejects unknown fields
+// with a 400, takes machine, organisation and session from the device token,
+// and works out rtkFixed itself from fixQuality.
 export interface GnssReadingBody {
-  client_reading_id: string;
+  clientReadingId: string;
   trigger: GnssTrigger;
-  read_at: string;
-  utc_time: string;
+  takenAt: string;
   latitude: number | null;
   longitude: number | null;
-  height_m: number | null;
-  geoid_separation_m: number | null;
-  fix_quality: number;
-  rtk_status: 'fixed' | 'error';
+  heightM: number | null;
+  fixQuality: number;
   satellites: number;
   hdop: number | null;
-  source: 'mock-file' | 'serial';
 }
 
 interface PayloadInput {
   clientReadingId: string;
   fix: GgaFix;
   trigger: GnssTrigger;
-  source: GnssReadingBody['source'];
+  isFromReceiver: boolean;
   readAt: Date;
 }
 
-const buildGnssPayload = ({ clientReadingId, fix, trigger, source, readAt }: PayloadInput): GnssReadingBody => ({
-  client_reading_id: clientReadingId,
+const buildGnssPayload = ({ clientReadingId, fix, trigger, isFromReceiver, readAt }: PayloadInput):
+  GnssReadingBody => ({
+  clientReadingId,
   trigger,
-  read_at: readAt.toISOString(),
-  utc_time: fix.utcTime,
+  // The mock file's times are fixed samples, so test readings use the tablet clock.
+  takenAt: isFromReceiver ? getTakenAt(fix.utcTime, readAt) : readAt.toISOString(),
   latitude: fix.latitude,
   longitude: fix.longitude,
-  height_m: fix.heightMeters,
-  geoid_separation_m: fix.geoidSeparationMeters,
-  fix_quality: fix.fixQuality,
-  rtk_status: fix.isRtkFixed ? 'fixed' : 'error',
+  heightM: fix.heightMeters,
+  fixQuality: fix.fixQuality,
   satellites: fix.satellites,
   hdop: fix.hdop,
-  source,
 });
 
 export default buildGnssPayload;

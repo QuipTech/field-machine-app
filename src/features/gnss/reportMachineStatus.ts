@@ -6,17 +6,11 @@ interface StatusApi {
   putDuty: (token: string, status: DutyStatus) => Promise<void>;
 }
 
-// The tablet's IANA time zone, such as "Australia/Brisbane", or undefined
-// when the runtime cannot tell.
-const getMachineTimezone = () => {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return typeof zone === 'string' && zone.includes('/') ? zone : undefined;
-};
-
-// Tells FIELD the machine's time zone (so the Portal can show schedule times
-// in machine time) and its duty status. Failures are recorded and skipped;
-// the next connection sends them again.
-const reportMachineStatus = async (api: StatusApi, token: string, duty: DutyStatus, timezone = getMachineTimezone()) => {
+// Tells FIELD the machine's duty status and, when given, its IANA time zone
+// (so schedule times are read in machine time). The backend never changes
+// duty by itself, so the tablet reports every change. Failures are recorded
+// and skipped; the next connection or wake-up sends on_duty again.
+const reportMachineStatus = async (api: StatusApi, token: string, duty: DutyStatus, timezone?: string) => {
   if (timezone) {
     await api.putTimezone(token, timezone).then(
       () => recordSessionDiagnostic('gnss:timezone', 'sent'),

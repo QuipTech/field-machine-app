@@ -8,14 +8,18 @@ FIELD at two moments:
    come from the organisation's Portal setting. If FIELD can't be reached, the
    app keeps the last schedule it received, or uses 07:00 and 15:00.
 
-Each time the tablet connects, it also sends the machine's IANA time zone and
-marks the machine as on duty.
+The backend never changes duty status by itself, so the tablet reports it.
+When the tablet connects or wakes, it sends its IANA time zone and marks the
+machine `on_duty`. Before Windows sleeps, shuts down or signs out, it marks the
+machine `off_duty`. If neither is sent, the backend logs missed slots as LTE
+errors.
 
 No offline storage is kept in this phase. A failed read or send is recorded
 under Settings > Diagnostics and then skipped.
 
-Fix quality 4 is reported as `rtkStatus: "fixed"`. Every other quality
-(5 Float, 1 GPS, 2 DGPS, 0 no fix) is reported as `rtkStatus: "error"`.
+The app sends the raw fix quality and the backend works out `rtkFixed`: 4 is
+RTK Fixed, and every other quality (5 Float, 1 GPS, 2 DGPS, 0 no fix) is an
+RTK error. The tablet's status card shows the same result.
 
 ## Code
 
@@ -29,6 +33,8 @@ Fix quality 4 is reported as `rtkStatus: "fixed"`. Every other quality
 | Real or test sender | `src/services/createGnssSender.ts` |
 | Schedule source (tablet, Portal, default) | `src/features/gnss/loadGnssSchedule.ts` |
 | Time zone and duty | `src/features/gnss/useMachineStatusReporting.ts` |
+| Sleep, shutdown and wake events | `src/native/subscribeToPowerEvents.web.ts` |
+| Windows power notifications | `windows/TabletCompatibility/CompatibilityPower.cpp` |
 | Shared receiver contract | `src/native/GnssReceiver.ts` |
 | Windows adapter (WebView2 bridge) | `src/native/GnssReceiver.web.ts` |
 | Windows native reader | `windows/TabletCompatibility/CompatibilityGnss.cpp` |
@@ -113,36 +119,44 @@ If the port is busy, the options are:
 ## Backend endpoints
 
 All four endpoints use the device token (`Authorization: Bearer <deviceToken>`)
-and the app's API base URL. Field names marked "assumed" need backend
-confirmation.
+and the app's API base URL. Every field name is camelCase, and the backend
+rejects unknown fields with a 400.
 
 `POST /mc/device/gnss/readings` sends one reading. It is idempotent on
-`client_reading_id`, a new UUID for each reading. The body never includes
-`machine_id`, `org_id` or `session_id`, because the backend takes them from the
-token. The other field names are assumed:
+`clientReadingId`, a new UUID for each reading. The body never includes
+`machineId`, `orgId`, `sessionId` or an RTK status, because the backend takes
+those from the token or works them out from `fixQuality`:
 
 ```json
 {
-  "client_reading_id": "uuid", "trigger": "session_start | schedule",
-  "read_at": "2026-12-18T21:05:00.000Z", "utc_time": "21:05:00.00",
+  "clientReadingId": "uuid", "trigger": "session_start | schedule",
+  "takenAt": "2026-12-18T21:05:00.000Z",
   "latitude": -27.4687243, "longitude": 153.0294239,
-  "height_m": 32.415, "geoid_separation_m": 40.12,
-  "fix_quality": 4, "rtk_status": "fixed | error",
-  "satellites": 14, "hdop": 0.7, "source": "serial | mock-file"
+  "heightM": 32.415, "fixQuality": 4, "satellites": 14, "hdop": 0.7
 }
 ```
 
-Any 2xx status counts as sent. The app does not retry. `height_m` is the GGA
-antenna altitude above mean sea level. `latitude` and `longitude` are `null`
-when the fix quality is 0.
+`takenAt` is ISO UTC. For receiver readings it is the GGA UTC time on the
+tablet's UTC date. For mock-file readings it is the tablet clock, because the
+file's times are fixed samples. Any 2xx status counts as sent, and the app does
+not retry. `heightM` is the GGA antenna altitude above mean sea level.
+`latitude`, `longitude` and `heightM` are `null` when the fix quality is 0.
+`trigger`, `latitude`, `longitude`, `satellites` and `hdop` follow the
+camelCase rule but have not been confirmed one by one. If the backend returns
+a 400, check these first.
 
 `GET /mc/device/gnss/schedule` returns `{ "gnss_schedule_times": ["07:00",
 "15:00"] }` in machine local time. An empty list means no scheduled readings.
 
-`PUT /mc/device/gnss/timezone` with `{ "timezone": "Australia/Brisbane" }`
-(body field assumed). It is sent on each connection.
+`PUT /mc/device/gnss/timezone` with `{ "timezone": "Australia/Perth" }`.
 
-`PUT /mc/device/gnss/duty` with `{ "status": "on_duty" }` (body field
-assumed). Values are `on_duty`, `off_duty` and `offline`. The app sends
-`on_duty` on each connection. It does not yet send `off_duty`, and leaves
-`offline` to the backend.
+`PUT /mc/device/gnss/duty` with `{ "dutyStatus": "on_duty" }`. Values are
+`on_duty`, `off_duty` and `offline`:
+
+- `on_duty`: sent when the tablet connects to FIELD and when it wakes.
+- `off_duty`: sent before Windows sleeps, shuts down or signs out. The app has
+  no Exit (closing hides it to the tray), so this is its normal close. Windows
+  allows only a few seconds, so this is best effort. Check it on the tablet:
+  sleep it, then confirm `gnss:duty: off_duty sent` in Diagnostics after wake.
+- `offline`: for a machine taken out of use, such as for repair. The tablet
+  does not set it yet, so a Portal admin sets it.

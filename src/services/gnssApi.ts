@@ -48,7 +48,7 @@ const gnssApi = {
     await gnssRequest(token, 'PUT', 'timezone', { timezone });
   },
   putDuty: async (token: string, status: DutyStatus) => {
-    await gnssRequest(token, 'PUT', 'duty', { status });
+    await gnssRequest(token, 'PUT', 'duty', { dutyStatus: status });
   },
 };
 

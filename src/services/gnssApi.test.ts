@@ -32,6 +32,6 @@ describe('gnssApi', () => {
     await gnssApi.putDuty('token', 'off_duty');
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/mc\/device\/gnss\/timezone$/);
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'PUT', body: '{"timezone":"Australia/Brisbane"}' });
-    expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'PUT', body: '{"status":"off_duty"}' });
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'PUT', body: '{"dutyStatus":"off_duty"}' });
   });
 });

@@ -51,6 +51,10 @@ HRESULT OnMessage(ICoreWebView2 *view, ICoreWebView2WebMessageReceivedEventArgs 
             return S_OK;
         }
         auto type = message.GetNamedString(L"type", L"");
+        if (type == L"field-power-ack") {
+            AcknowledgePowerEvent();
+            return S_OK;
+        }
         if (type != L"field-input" && type != L"field-design" && type != L"field-portal-files" &&
             type != L"field-desktop" && type != L"field-access" && type != L"field-gnss") return S_OK;
         auto id = message.GetNamedString(L"id", L"");
@@ -69,6 +73,7 @@ HRESULT RegisterFileBridge(ICoreWebView2 *view, HWND window) {
     const HRESULT safety = RegisterInputSafety(view);
     if (FAILED(safety)) return safety;
     RegisterDesktopView(Microsoft::WRL::ComPtr<ICoreWebView2>(view));
+    RegisterPowerEvents(view, window);
     EventRegistrationToken token{};
     auto callback = Microsoft::WRL::Callback<ICoreWebView2WebMessageReceivedEventHandler>(
         [window](ICoreWebView2 *sender, ICoreWebView2WebMessageReceivedEventArgs *args) {

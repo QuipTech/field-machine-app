@@ -17,7 +17,7 @@ const receiver = (port: PortReadResult = { status: 'ok', text: '' }) => fakeGnss
   readMockFile: jest.fn().mockResolvedValue(MOCK_FILE),
   readPort: jest.fn().mockResolvedValue(port),
 });
-const base = { settings, now: () => new Date('2026-12-18T21:05:00Z'), createId: () => 'reading-1' };
+const base = { settings, now: () => new Date('2026-12-18T21:06:30Z'), createId: () => 'reading-1' };
 
 describe('takeGnssReading', () => {
   it('sends a session-start reading from the mock file', async () => {
@@ -25,20 +25,18 @@ describe('takeGnssReading', () => {
     const result = await takeGnssReading({ ...base, trigger: 'session_start', receiver: receiver(), send, mockIndex: 0 });
     expect(result.status).toBe('sent');
     const body = send.mock.calls[0][0];
-    expect(body).toMatchObject({
-      client_reading_id: 'reading-1', trigger: 'session_start', read_at: '2026-12-18T21:05:00.000Z',
-      utc_time: '21:05:00.00', height_m: 32.415, rtk_status: 'fixed', fix_quality: 4, satellites: 14, hdop: 0.7,
+    // The backend rejects unknown fields, so the body must hold exactly these.
+    expect(body).toEqual({
+      clientReadingId: 'reading-1', trigger: 'session_start', takenAt: '2026-12-18T21:06:30.000Z',
+      latitude: expect.any(Number), longitude: expect.any(Number),
+      heightM: 32.415, fixQuality: 4, satellites: 14, hdop: 0.7,
     });
-    // The backend takes these from the device token and rejects them in the body.
-    expect(body).not.toHaveProperty('machine_id');
-    expect(body).not.toHaveProperty('org_id');
-    expect(body).not.toHaveProperty('session_id');
   });
 
   it('steps through the mock sentences and reports RTK errors', async () => {
     const send = jest.fn().mockResolvedValue(undefined);
     await takeGnssReading({ ...base, trigger: 'schedule', receiver: receiver(), send, mockIndex: 1 });
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ fix_quality: 5, rtk_status: 'error' }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ fixQuality: 5 }));
   });
 
   it('skips a reading whose send fails', async () => {
@@ -54,4 +52,12 @@ describe('takeGnssReading', () => {
     expect(result).toMatchObject({ status: 'read_failed', reason: 'port_busy' });
     expect(send).not.toHaveBeenCalled();
   });
+});
+
+it('uses the receiver UTC time as takenAt for serial readings', async () => {
+  const send = jest.fn().mockResolvedValue(undefined);
+  const port: PortReadResult = { status: 'ok', text: MOCK_FILE };
+  await takeGnssReading({ ...base, settings: { ...settings, source: 'serial', port: 'COM3' },
+    trigger: 'schedule', receiver: receiver(port), send, mockIndex: 0 });
+  expect(send).toHaveBeenCalledWith(expect.objectContaining({ takenAt: '2026-12-18T21:05:01.000Z', fixQuality: 5 }));
 });

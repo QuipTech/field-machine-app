@@ -27,10 +27,12 @@ const takeGnssReading = async (input: ReadingInput): Promise<GnssResult> => {
     return { trigger, at: at.toISOString(), status: 'read_failed', reason: read.reason };
   }
   const { fix } = read;
-  const payload = buildGnssPayload({ clientReadingId: createId(), fix, trigger, source: settings.source, readAt: at });
+  const payload = buildGnssPayload({
+    clientReadingId: createId(), fix, trigger, isFromReceiver: settings.source === 'serial', readAt: at,
+  });
   try {
     await send(payload);
-    recordSessionDiagnostic('gnss:send', `${trigger} sent rtk_${payload.rtk_status} quality_${fix.fixQuality}`);
+    recordSessionDiagnostic('gnss:send', `${trigger} sent quality_${fix.fixQuality}`);
     return { trigger, at: at.toISOString(), status: 'sent', fix };
   } catch {
     recordSessionDiagnostic('gnss:send', `${trigger} failed_skipped`);
