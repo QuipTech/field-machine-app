@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import styles from '../../components/workspaceStyles';
+import { colors } from '../../config/colors';
 import describeGnssResult from './describeGnssResult';
 import useGnssStore from './useGnssStore';
 
@@ -25,7 +26,7 @@ const GnssStatusCard = () => {
         <Text style={[styles.body, styles.error]}>gnss-settings.json is invalid and was ignored.</Text>
       )}
       {last ? (
-        <View style={styles.receipt}>
+        <View style={local.lastReading}>
           <Text style={styles.fileName}>{last.heading}</Text>
           {last.lines.map(line => <Text key={line} style={styles.body}>{line}</Text>)}
         </View>
@@ -33,5 +34,9 @@ const GnssStatusCard = () => {
     </View>
   );
 };
+
+const local = StyleSheet.create({
+  lastReading: { borderTopWidth: 1, borderColor: colors.border, paddingVertical: 12 },
+});
 
 export default GnssStatusCard;
