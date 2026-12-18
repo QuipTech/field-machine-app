@@ -12,11 +12,8 @@
 // machine scope is used because the app runs for whichever Windows user is
 // signed in; the folder is created by setup with access for signed-in users.
 namespace FieldMachine::Compatibility {
-namespace {
-constexpr size_t MaxRecord = 20000;
-constexpr char Entropy[] = "FIELD.Machine.TabletAccess.v1";
-
-std::wstring RecordPath() {
+// %ProgramData%\FIELD Machine, shared by every Windows user of the tablet.
+std::wstring MachineDataFolder() {
     PWSTR programData = nullptr;
     winrt::check_hresult(SHGetKnownFolderPath(FOLDERID_ProgramData, 0, nullptr, &programData));
     std::wstring folder = std::wstring(programData) + L"\\FIELD Machine";
@@ -26,7 +23,15 @@ std::wstring RecordPath() {
     if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
         throw winrt::hresult_access_denied();
     }
-    return folder + L"\\tablet-access.bin";
+    return folder;
+}
+
+namespace {
+constexpr size_t MaxRecord = 20000;
+constexpr char Entropy[] = "FIELD.Machine.TabletAccess.v1";
+
+std::wstring RecordPath() {
+    return MachineDataFolder() + L"\\tablet-access.bin";
 }
 
 DATA_BLOB Blob(const void *data, size_t size) {

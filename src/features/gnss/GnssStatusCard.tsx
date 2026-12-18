@@ -1,0 +1,37 @@
+import React from 'react';
+import { Text, View } from 'react-native';
+import styles from '../../components/workspaceStyles';
+import describeGnssResult from './describeGnssResult';
+import useGnssStore from './useGnssStore';
+
+const SOURCE_TEXT = { 'mock-file': 'Test file (gnss-mock.nmea)', serial: 'Receiver COM port' };
+
+// Shows where readings come from, when the next scheduled one is due, and
+// the outcome of the last reading.
+const GnssStatusCard = () => {
+  const { source, scheduleTimes, nextScheduledAt, hasInvalidSettings, lastResult } = useGnssStore();
+  const last = lastResult ? describeGnssResult(lastResult) : undefined;
+  return (
+    <View style={styles.card}>
+      <Text style={styles.heading}>Machine position (GNSS)</Text>
+      <Text style={styles.body}>
+        A reading is taken when a remote session starts and daily at {scheduleTimes.join(' and ') || '—'} (tablet time).
+      </Text>
+      {source && <Text style={styles.body}>Source: {SOURCE_TEXT[source]}</Text>}
+      {nextScheduledAt && (
+        <Text style={styles.body}>Next scheduled reading: {new Date(nextScheduledAt).toLocaleString()}</Text>
+      )}
+      {hasInvalidSettings && (
+        <Text style={[styles.body, styles.error]}>gnss-settings.json is invalid and was ignored.</Text>
+      )}
+      {last ? (
+        <View style={styles.receipt}>
+          <Text style={styles.fileName}>{last.heading}</Text>
+          {last.lines.map(line => <Text key={line} style={styles.body}>{line}</Text>)}
+        </View>
+      ) : <Text style={styles.body}>No reading taken yet.</Text>}
+    </View>
+  );
+};
+
+export default GnssStatusCard;

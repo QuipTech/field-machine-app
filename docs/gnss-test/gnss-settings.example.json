@@ -1,0 +1,5 @@
+{
+  "source": "mock-file",
+  "scheduleTimes": ["16:30", "16:35"],
+  "simulateSendFailure": false
+}

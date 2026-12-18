@@ -12,6 +12,7 @@ import {
 import useCapabilityChecks from '../features/phase-zero/useCapabilityChecks';
 import ActionButton from '../components/ActionButton';
 import ConnectionDiagnostics from '../features/connection/ConnectionDiagnostics';
+import GnssPortCheck from '../features/gnss/GnssPortCheck';
 
 const PhaseZeroScreen = () => {
   const [root, setRoot] = useState('');
@@ -23,6 +24,7 @@ const PhaseZeroScreen = () => {
       <Text style={styles.eyebrow}>WORKSHOP · DEVICE DIAGNOSTICS</Text>
       <Text style={styles.title}>FIELD Machine</Text>
       <ConnectionDiagnostics />
+      <GnssPortCheck />
       <Text style={styles.heading}>Phase 0 · Windows capability checks</Text>
       <Text style={styles.text}>
         Check this device before use. Run these actions on an isolated test

@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import ActionButton from '../components/ActionButton';
 import styles from '../components/workspaceStyles';
 import RemoteInputSetup from '../features/remote-support/RemoteInputSetup';
+import GnssStatusCard from '../features/gnss/GnssStatusCard';
 
 const RemoteSupportScreen = ({ checkError }: { checkError?: string }) => (
   <>
@@ -18,6 +19,7 @@ const RemoteSupportScreen = ({ checkError }: { checkError?: string }) => (
         <ActionButton title="Request help" disabled onPress={() => undefined} />
       </View>
     </View>
+    <GnssStatusCard />
   </>
 );
 
