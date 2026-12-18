@@ -19,6 +19,7 @@ winrt::fire_and_forget Respond(Microsoft::WRL::ComPtr<ICoreWebView2> view,
                 : type == L"field-design" ? RunDesignOperation(std::move(message))
                 : type == L"field-desktop" ? RunDesktopOperation(std::move(message))
                 : type == L"field-access" ? RunAccessOperation(std::move(message))
+                : type == L"field-gnss" ? RunGnssOperation(std::move(message))
                 : RunPortalFileOperation(std::move(message), view, window);
             response.SetNamedValue(L"value", co_await operation);
             response.SetNamedValue(L"ok", JsonValue::CreateBooleanValue(true));
@@ -51,7 +52,7 @@ HRESULT OnMessage(ICoreWebView2 *view, ICoreWebView2WebMessageReceivedEventArgs 
         }
         auto type = message.GetNamedString(L"type", L"");
         if (type != L"field-input" && type != L"field-design" && type != L"field-portal-files" &&
-            type != L"field-desktop" && type != L"field-access") return S_OK;
+            type != L"field-desktop" && type != L"field-access" && type != L"field-gnss") return S_OK;
         auto id = message.GetNamedString(L"id", L"");
         if (id.size() == 36 && Native::IsTransferId(winrt::to_string(id))) {
             Respond(Microsoft::WRL::ComPtr<ICoreWebView2>(view), std::move(message),

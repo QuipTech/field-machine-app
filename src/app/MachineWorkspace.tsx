@@ -20,6 +20,7 @@ import ScreenPeer, { supportsDesktopControl } from '../features/remote-support/S
 import useDesktopPanel from '../features/remote-support/useDesktopPanel';
 import useDeliveryNotice from '../features/remote-support/useDeliveryNotice';
 import useSessionPresence from '../features/remote-support/useSessionPresence';
+import useGnssReporting from '../features/gnss/useGnssReporting';
 import RemoteSupportScreen from '../screens/RemoteSupportScreen';
 import styles from '../components/workspaceStyles';
 import environment from '../config/environment';
@@ -50,6 +51,7 @@ const MachineWorkspace = ({ device, delivery }: Props) => {
   const sharedSessionId = remoteRequest.activeId === remoteRequest.approvedId
     ? remoteRequest.activeId : undefined;
   useSessionPresence(sharedSessionId, id => remoteRequest.onAction(id, 'end'));
+  useGnssReporting(device, remoteRequest.activeId);
   const scope = getTransferPairing(device);
   const currentDelivery = delivery?.scope === scope ? delivery : undefined;
   useDeliveryNotice(currentDelivery?.projects);

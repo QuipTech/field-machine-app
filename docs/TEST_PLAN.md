@@ -184,3 +184,9 @@ bottom tabs opened Remote Support, Settings, and Files. Files showed Received
 designs, Send to Portal, and the Sent files empty state. Remote Support showed
 connection unavailable. A fresh staging upload, persistence across Windows app
 restart, and the matching portal Documents entry still require live verification.
+
+### GNSS readings
+
+Follow [GNSS_READINGS.md](GNSS_READINGS.md): mock-file readings on session
+start and schedule, the skipped-send check, and the "Test GNSS port" check
+with GradeMetrix open and closed.

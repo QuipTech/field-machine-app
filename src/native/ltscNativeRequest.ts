@@ -9,7 +9,8 @@ const replySchema = z.object({
 });
 
 const ltscNativeRequest = <Value>(
-  type: 'field-design' | 'field-portal-files' | 'field-input' | 'field-desktop' | 'field-access',
+  type: 'field-design' | 'field-portal-files' | 'field-input' | 'field-desktop' | 'field-access'
+    | 'field-gnss',
   operation: string,
   schema: z.ZodType<Value>,
   argumentsForHost: Record<string, string | number> = {},
